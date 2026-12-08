@@ -1,0 +1,2787 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>北越山海慢旅｜河內 × 下龍灣 5日旅遊行程規畫書</title>
+
+  <!-- Google Fonts: 日系極簡襯線與無襯線字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#FAF8F5',
+            linen: '#F3EFEA',
+            sumi: '#2C2A29',
+            stone: '#6E6A65',
+            sand: '#E6E0D6',
+            matcha: {
+              DEFAULT: '#5B7065',
+              light: '#EBF0ED',
+              dark: '#45574E'
+            },
+            terracotta: {
+              DEFAULT: '#C87D55',
+              light: '#F9EFE9',
+              dark: '#A9633E'
+            },
+            ochre: {
+              DEFAULT: '#D49B4B',
+              light: '#FDF6EA',
+              dark: '#A8762E'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif']
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(44, 42, 41, 0.05)',
+            card: '0 10px 30px -5px rgba(44, 42, 41, 0.07)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons & Chart.js CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2C2A29;
+      background-image: radial-gradient(#E6E0D6 0.65px, transparent 0.65px);
+      background-size: 24px 24px;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-panel-animate {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-matcha/20 selection:text-sumi min-h-screen flex flex-col">
+
+  <!-- Toast 通知氣泡容器 -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- 隱藏的 JSON 匯入檔案選擇器 -->
+  <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="handleImportJson(event)" />
+
+  <!-- ==================== 頂部日系旅誌風格頁首 ==================== -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sand sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- 左側：旅程標題、可點擊修改的日期與即時天氣預報 -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-matcha text-white flex items-center justify-center shrink-0 shadow-soft">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="header-badge" class="text-[11px] tracking-[0.18em] uppercase font-semibold text-matcha bg-matcha-light px-2.5 py-0.5 rounded-full">
+                NORTHERN VIETNAM · 5 DAYS
+              </span>
+              <span class="text-xs font-medium text-terracotta bg-terracotta-light px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                <span id="countdown-text">距離出發計算中...</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2 mt-1">
+              <h1 id="header-title" onclick="openTripSettingsModal()" title="點擊編輯旅程名稱與日期" class="cursor-pointer font-serif text-xl sm:text-2xl font-bold text-sumi hover:text-matcha transition-colors tracking-tight">
+                北越山海慢旅｜河內古街與下龍灣郵輪
+              </h1>
+            </div>
+
+            <div class="text-xs sm:text-sm text-stone flex flex-wrap items-center gap-2 mt-1.5">
+              <!-- 可點擊修改的出發日期與天數 -->
+              <button type="button" onclick="openTripSettingsModal()" title="點擊修改出發日期與旅遊天數" class="inline-flex items-center gap-1.5 font-medium text-sumi hover:text-matcha bg-washi hover:bg-matcha-light/60 px-2.5 py-0.5 rounded-full border border-sand transition-colors">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-matcha"></i>
+                <span id="header-date-range">2026/12/16 (Wed.) – 12/20 (Sun.)</span>
+                <i data-lucide="pencil" class="w-3 h-3 text-stone/70 no-print"></i>
+              </button>
+
+              <!-- 雙地即時天氣 + 行程期間預報 -->
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-washi border border-sand text-xs text-sumi">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i>
+                <span id="header-weather-text">河內即時 25°C · 下龍灣即時 25°C ｜ 行程預報 14°C–20°C</span>
+                <button type="button" onclick="fetchLiveWeatherForecast(true)" id="btn-refresh-weather" title="更新即時天氣預報" class="ml-0.5 text-stone hover:text-matcha transition-colors no-print">
+                  <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側：操作工具列 -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="openEventModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-xs sm:text-sm font-medium transition-all shadow-soft">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>新增行程</span>
+          </button>
+          <button onclick="openTripSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-washi hover:bg-linen text-sumi text-xs sm:text-sm font-medium transition-all border border-sand">
+            <i data-lucide="settings-2" class="w-4 h-4 text-matcha"></i>
+            <span>旅程設定</span>
+          </button>
+          <button onclick="exportTripData()" title="下載 JSON 行程檔" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-linen hover:bg-sand/70 text-sumi text-xs font-medium transition-all border border-sand">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-stone"></i>
+            <span class="hidden sm:inline">匯出</span>
+          </button>
+          <button onclick="document.getElementById('import-json-input').click()" title="匯入 JSON 行程檔" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-linen hover:bg-sand/70 text-sumi text-xs font-medium transition-all border border-sand">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-stone"></i>
+            <span class="hidden sm:inline">匯入</span>
+          </button>
+          <button onclick="window.print()" title="列印或存為 PDF" class="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-linen text-stone hover:text-sumi transition-all border border-sand">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+          </button>
+          <button onclick="resetToDefaultData()" title="還原初始北越預設資料" class="inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-terracotta-light text-stone hover:text-terracotta transition-all border border-sand">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 五大導覽分頁 -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-sand/70 overflow-x-auto no-print">
+        <button data-tab="overview" onclick="switchTab('overview')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>總覽與行前待辦</span>
+          <span id="nav-pending-count" class="px-1.5 text-[11px] rounded-full bg-ochre-light text-ochre-dark font-semibold">2</span>
+        </button>
+        <button data-tab="itinerary" onclick="switchTab('itinerary')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>每日詳細行程</span>
+          <span id="nav-events-count" class="px-1.5 text-[11px] rounded-full bg-linen text-stone font-semibold">15</span>
+        </button>
+        <button data-tab="map" onclick="switchTab('map')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>專屬地圖導覽</span>
+        </button>
+        <button data-tab="budget" onclick="switchTab('budget')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>預算與花費分析</span>
+        </button>
+        <button data-tab="checklist" onclick="switchTab('checklist')" class="nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">
+          <i data-lucide="luggage" class="w-4 h-4"></i>
+          <span>行李清單與錦囊</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- TAB 1: 總覽與行前待辦 -->
+    <section id="panel-overview" class="tab-panel tab-panel-animate space-y-6">
+      <!-- 四張統計儀表板小卡 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div onclick="document.getElementById('pending-section-anchor').scrollIntoView({ behavior: 'smooth' })" class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-soft hover:-translate-y-0.5 hover:shadow-card transition-all">
+          <div class="flex items-center justify-between text-stone text-xs font-medium">
+            <span>行前待確認事項</span>
+            <span class="w-8 h-8 rounded-xl bg-ochre-light text-ochre flex items-center justify-center">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="stat-pending-open" class="font-serif text-2xl sm:text-3xl font-bold text-sumi">2</span>
+            <span class="text-xs text-stone">項待處理</span>
+          </div>
+          <p id="stat-pending-sub" class="text-[11px] text-ochre-dark mt-1">請優先確認行前關鍵項目</p>
+        </div>
+
+        <div onclick="switchTab('itinerary')" class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-soft hover:-translate-y-0.5 hover:shadow-card transition-all">
+          <div class="flex items-center justify-between text-stone text-xs font-medium">
+            <span>已排定行程節點</span>
+            <span class="w-8 h-8 rounded-xl bg-matcha-light text-matcha flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="stat-total-events" class="font-serif text-2xl sm:text-3xl font-bold text-sumi">15</span>
+            <span class="text-xs text-stone">個活動 / 航班</span>
+          </div>
+          <p id="stat-days-summary" class="text-[11px] text-matcha mt-1">橫跨 5 天 4 夜完整規劃</p>
+        </div>
+
+        <div onclick="switchTab('budget')" class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-soft hover:-translate-y-0.5 hover:shadow-card transition-all">
+          <div class="flex items-center justify-between text-stone text-xs font-medium">
+            <span>預估旅遊總支出</span>
+            <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
+              <i data-lucide="coins" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span class="text-xs font-semibold text-stone">NTD</span>
+            <span id="stat-total-budget" class="font-serif text-2xl sm:text-3xl font-bold text-sumi">36,800</span>
+          </div>
+          <p id="stat-budget-multi" class="text-[11px] text-stone mt-1 truncate">≈ 1,117 USD / 29,072,000 VND</p>
+        </div>
+
+        <div onclick="switchTab('checklist')" class="cursor-pointer bg-white rounded-2xl p-4 sm:p-5 border border-sand shadow-soft hover:-translate-y-0.5 hover:shadow-card transition-all">
+          <div class="flex items-center justify-between text-stone text-xs font-medium">
+            <span>行李打包完成度</span>
+            <span class="w-8 h-8 rounded-xl bg-linen text-sumi flex items-center justify-center">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="stat-packing-pct" class="font-serif text-2xl sm:text-3xl font-bold text-sumi">38</span>
+            <span class="text-sm font-semibold text-stone">%</span>
+          </div>
+          <div class="w-full h-1.5 bg-linen rounded-full overflow-hidden mt-2">
+            <div id="stat-packing-bar" class="h-full bg-matcha rounded-full transition-all duration-500" style="width: 38%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Items 待確認清單 -->
+      <div id="pending-section-anchor" class="bg-white rounded-3xl border border-sand shadow-soft overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 bg-ochre-light/60 border-b border-sand flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-ochre text-white flex items-center justify-center shadow-sm">
+              <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h2 class="font-serif text-base sm:text-lg font-bold text-sumi">Pending Items｜行前待確認與追蹤清單</h2>
+              <p class="text-xs text-stone">狀態與「每日行程 / 住宿卡片 / 行李清單」即時雙向同步</p>
+            </div>
+          </div>
+          <form onsubmit="addPendingItem(event)" class="flex items-center gap-2 no-print">
+            <input id="new-pending-input" type="text" placeholder="新增待確認事項..." required class="px-3 py-1.5 text-xs sm:text-sm bg-white border border-sand rounded-xl focus:outline-none focus:border-matcha w-44 sm:w-56" />
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-sumi hover:bg-sumi/90 text-white text-xs sm:text-sm font-medium transition-all flex items-center gap-1 shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>新增</span>
+            </button>
+          </form>
+        </div>
+        <div id="pending-items-list" class="divide-y divide-sand/70"></div>
+      </div>
+
+      <!-- 三欄核心動態連動卡：航班、住宿、餐廳與集合 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-matcha-light text-matcha flex items-center justify-center">
+                  <i data-lucide="plane" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="font-serif text-base font-bold text-sumi">往返航班時刻</h3>
+                  <p class="text-[10px] text-stone">同步自每日行程 · 點擊可編輯</p>
+                </div>
+              </div>
+              <span id="overview-flights-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-linen text-stone">同步中</span>
+            </div>
+            <div id="overview-flights-list" class="space-y-3"></div>
+          </div>
+          <p class="text-[11px] text-stone mt-4 pt-3 border-t border-sand/60 flex items-center gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 text-matcha shrink-0"></i>
+            <span>時間皆以當地起降時間為準，點擊卡片可修改航班與航廈。</span>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
+                  <i data-lucide="bed-double" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="font-serif text-base font-bold text-sumi">住宿規劃總覽</h3>
+                  <p class="text-[10px] text-stone">同步自每日行程 · 點擊可編輯</p>
+                </div>
+              </div>
+              <span id="overview-hotels-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-linen text-stone">4 Nights</span>
+            </div>
+            <div id="overview-hotels-list" class="space-y-2.5 max-h-[310px] overflow-y-auto pr-0.5"></div>
+          </div>
+          <p class="text-[11px] text-stone mt-4 pt-3 border-t border-sand/60 flex items-center gap-1.5">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
+            <span>移動日可提前與飯店確認行李寄放與入住時間。</span>
+          </p>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-linen text-sumi flex items-center justify-center">
+                  <i data-lucide="utensils" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="font-serif text-base font-bold text-sumi">預約餐廳與重要集合</h3>
+                  <p class="text-[10px] text-stone">同步自每日行程 · 支援複製地址</p>
+                </div>
+              </div>
+              <span id="overview-dining-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-linen text-stone">一鍵複製</span>
+            </div>
+            <div id="overview-dining-list" class="space-y-2.5 max-h-[310px] overflow-y-auto pr-0.5"></div>
+          </div>
+          <p class="text-[11px] text-stone mt-4 pt-3 border-t border-sand/60 flex items-center gap-1.5">
+            <i data-lucide="car" class="w-3.5 h-3.5 text-matcha shrink-0"></i>
+            <span>點擊「複製地址」可直接貼入叫車 App 導航。</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- 每日行程節奏與分區天氣預報 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-serif text-base sm:text-lg font-bold text-sumi">每日行程節奏與分區天氣預報</h3>
+            <p class="text-xs text-stone">直接點擊標語文字即可即時修改；點擊天氣地點標籤可切換主／次城市預報</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="switchTab('map')" class="text-xs sm:text-sm font-medium text-terracotta hover:text-terracotta-dark inline-flex items-center gap-1">
+              <i data-lucide="map" class="w-3.5 h-3.5"></i>
+              <span>開啟專屬地圖</span>
+            </button>
+            <button onclick="switchTab('itinerary')" class="text-xs sm:text-sm font-medium text-matcha hover:text-matcha-dark inline-flex items-center gap-1">
+              <span>進入完整時間軸</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="overview-days-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 每日詳細行程 -->
+    <section id="panel-itinerary" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sand shadow-soft space-y-3.5 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div id="day-filter-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0"></div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="category-filter" class="text-xs text-stone">類別：</label>
+            <select id="category-filter" onchange="renderItinerary()" class="text-xs sm:text-sm bg-washi border border-sand rounded-xl px-3 py-1.5 text-sumi focus:outline-none focus:border-matcha">
+              <option value="all">全部顯示</option>
+              <option value="flight">✈️ 航班起降</option>
+              <option value="transport">🚐 接駁與交通</option>
+              <option value="hotel">🏨 飯店住宿</option>
+              <option value="food">🍽️ 餐飲美食</option>
+              <option value="activity">🚢 郵輪與景點</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="itinerary-days-container" class="space-y-6"></div>
+    </section>
+
+    <!-- TAB 3: 專屬地圖導覽 (Google My Maps) -->
+    <section id="panel-map" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+            <i data-lucide="map-pinned" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-serif text-lg font-bold text-sumi">專屬景點地圖｜Google My Maps</h2>
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-matcha-light text-matcha">已內嵌自訂圖層</span>
+            </div>
+            <p class="text-xs text-stone mt-0.5">
+              可直接在下方互動視窗中縮放、點擊圖釘查看標記，或透過右側「行程地點與地址速查」一鍵複製地址。
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+          <button onclick="openTripSettingsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-washi hover:bg-linen text-sumi border border-sand text-xs sm:text-sm font-medium transition-all">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-matcha"></i>
+            <span>更換地圖連結</span>
+          </button>
+          <a id="external-map-link" href="https://www.google.com.tw/maps/@21.0191036,105.7652712,12.54z/data=!4m2!6m1!1s1nhSBUiS35va8E_NU8bJrAdN4GmHl4Xg?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-xs sm:text-sm font-medium transition-all shadow-soft">
+            <span>在 Google Maps 開啟完整版</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-white rounded-3xl border border-sand shadow-soft overflow-hidden flex flex-col">
+          <div class="px-5 py-3 bg-washi border-b border-sand flex flex-wrap items-center justify-between gap-2 text-xs text-stone">
+            <span class="inline-flex items-center gap-1.5 font-medium text-sumi">
+              <i data-lucide="layers" class="w-3.5 h-3.5 text-matcha"></i>
+              <span>自訂地圖圖層互動視窗</span>
+            </span>
+            <span class="text-[11px] text-stone">若圖層未顯示，請確認 My Maps 已設為「知道連結的任何人均可檢視」</span>
+          </div>
+          <div class="relative w-full h-[460px] sm:h-[580px] bg-linen/50">
+            <iframe
+              id="google-mymaps-iframe"
+              src="https://www.google.com/maps/d/embed?mid=1nhSBUiS35va8E_NU8bJrAdN4GmHl4Xg&ll=21.0191036,105.7652712&z=13"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="專屬 Google My Maps 旅遊地圖"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-sand shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-sand/70">
+              <div>
+                <h3 class="font-serif text-base font-bold text-sumi">行程地點與地址速查</h3>
+                <p class="text-[11px] text-stone">與每日詳細行程即時同步</p>
+              </div>
+              <select id="map-day-filter" onchange="renderMapSidebar()" class="text-xs bg-washi border border-sand rounded-xl px-2.5 py-1.5 text-sumi focus:outline-none focus:border-matcha"></select>
+            </div>
+            <div id="map-locations-list" class="space-y-2.5 max-h-[470px] overflow-y-auto pr-1"></div>
+          </div>
+          <p class="text-[11px] text-stone mt-4 pt-3 border-t border-sand/60 flex items-center gap-1.5">
+            <i data-lucide="navigation" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
+            <span>點擊「複製地址」可直接貼入叫車 App；點擊「單點導航」開啟 Google Maps。</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 預算與花費分析 -->
+    <section id="panel-budget" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-matcha-light text-matcha flex items-center justify-center">
+                  <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <h3 class="font-serif text-base font-bold text-sumi">即時匯率與三幣別換算</h3>
+                  <p id="fx-status-text" class="text-[11px] text-matcha flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-matcha animate-pulse"></span>
+                    <span>正在連線取得最新匯率...</span>
+                  </p>
+                </div>
+              </div>
+              <button onclick="fetchLiveExchangeRates(true)" id="btn-refresh-fx" title="重新抓取即時匯率" class="p-2 rounded-xl bg-washi hover:bg-linen border border-sand text-stone hover:text-sumi transition-all">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+              <div class="p-3 rounded-2xl bg-washi border border-sand/90">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-stone">
+                  <span>USD ➔ <span class="local-curr-code">VND</span></span>
+                  <span class="text-[10px] px-1.5 rounded bg-white border border-sand text-matcha">美金兌當地幣</span>
+                </div>
+                <div class="mt-1.5 flex items-baseline gap-1">
+                  <span class="text-xs text-stone">1 USD =</span>
+                  <input id="rate-usd-local" type="number" step="0.01" min="0.0001" onchange="onManualRateChange()" class="w-20 px-1.5 py-0.5 text-right font-mono text-sm font-bold text-sumi bg-white border border-sand rounded-lg focus:outline-none focus:border-matcha" />
+                </div>
+              </div>
+
+              <div class="p-3 rounded-2xl bg-washi border border-sand/90">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-stone">
+                  <span>NTD ➔ <span class="local-curr-code">VND</span></span>
+                  <span class="text-[10px] px-1.5 rounded bg-white border border-sand text-terracotta">台幣兌當地幣</span>
+                </div>
+                <div class="mt-1.5 flex items-baseline gap-1">
+                  <span class="text-xs text-stone">1 NTD =</span>
+                  <input id="rate-ntd-local" type="number" step="0.01" min="0.0001" onchange="onManualRateChange()" class="w-20 px-1.5 py-0.5 text-right font-mono text-sm font-bold text-sumi bg-white border border-sand rounded-lg focus:outline-none focus:border-matcha" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 mt-4">
+              <div>
+                <label class="flex items-center justify-between text-[11px] font-medium text-stone mb-1">
+                  <span>新台幣 (NTD / TWD)</span>
+                  <span class="text-[10px]">輸入任一欄位即時連動換算</span>
+                </label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-stone">NTD</span>
+                  <input id="calc-ntd" type="number" value="1000" oninput="convertTriCurrency('ntd')" class="w-full pl-12 pr-4 py-2 bg-washi border border-sand rounded-xl font-mono text-sm font-semibold text-sumi focus:outline-none focus:border-matcha" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-stone mb-1">美金 (USD)</label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-stone">USD</span>
+                  <input id="calc-usd" type="number" step="0.01" value="30.35" oninput="convertTriCurrency('usd')" class="w-full pl-12 pr-4 py-2 bg-washi border border-sand rounded-xl font-mono text-sm font-semibold text-sumi focus:outline-none focus:border-matcha" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-stone mb-1">當地貨幣 (<span class="local-curr-code">VND</span>)</label>
+                <div class="relative">
+                  <span class="local-curr-code absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-stone">VND</span>
+                  <input id="calc-local" type="number" step="0.01" value="790000" oninput="convertTriCurrency('local')" class="w-full pl-12 pr-4 py-2 bg-washi border border-sand rounded-xl font-mono text-sm font-semibold text-sumi focus:outline-none focus:border-matcha" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-stone bg-linen/70 px-3 py-2 rounded-xl mt-3">
+            💡 可在右上角「旅程設定」切換目的地幣別（支援 VND、JPY、KRW、THB、EUR 等自動抓匯）。
+          </p>
+        </div>
+
+        <div class="lg:col-span-3 bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-serif text-base font-bold text-sumi">類別花費結構</h3>
+            <span class="text-[11px] text-stone">NTD</span>
+          </div>
+          <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="budgetCategoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-serif text-base font-bold text-sumi">每日預估花費分佈</h3>
+            <span class="text-[11px] text-stone">NTD</span>
+          </div>
+          <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="budgetDailyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-sand shadow-soft overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-sand flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h3 class="font-serif text-base sm:text-lg font-bold text-sumi">行程預算與消費明細（與每日行程同步）</h3>
+            <p class="text-xs text-stone mt-0.5">
+              總計預估：<strong id="budget-table-total-ntd" class="text-sumi">NTD 36,800</strong>（約 <strong id="budget-table-total-usd" class="text-sumi">1,117 USD</strong> / <span id="budget-table-total-local">29,072,000 VND</span>）｜已付款：<strong id="budget-table-paid-ntd" class="text-matcha">NTD 25,800</strong>
+            </p>
+          </div>
+
+          <form onsubmit="addExpenseItem(event)" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 no-print">
+            <select id="exp-day-index" class="px-2.5 py-2 text-xs bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha"></select>
+            <select id="exp-cat" class="px-2.5 py-2 text-xs bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha">
+              <option value="航班交通">航班交通</option>
+              <option value="住宿飯店">住宿飯店</option>
+              <option value="郵輪體驗">郵輪體驗</option>
+              <option value="餐飲美食">餐飲美食</option>
+              <option value="簽證與購物">簽證與購物</option>
+            </select>
+            <input id="exp-title" type="text" placeholder="項目名稱（如：咖啡）" required class="col-span-2 sm:w-40 px-3 py-2 text-xs bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+            <input id="exp-amount" type="number" placeholder="金額 (NTD)" min="1" required class="px-3 py-2 text-xs bg-washi border border-sand rounded-xl w-full sm:w-28 focus:outline-none focus:border-matcha" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-xs font-medium transition-all flex items-center justify-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>記一筆</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-washi border-b border-sand text-[11px] font-semibold text-stone uppercase tracking-wider">
+                <th class="py-3 px-4 sm:px-6">日期</th>
+                <th class="py-3 px-4">類別</th>
+                <th class="py-3 px-4">項目說明</th>
+                <th class="py-3 px-4 text-right">金額 (NTD)</th>
+                <th class="py-3 px-4 text-right hidden md:table-cell">折合美金 (USD)</th>
+                <th class="py-3 px-4 text-right hidden sm:table-cell">折合當地幣 (<span class="local-curr-code">VND</span>)</th>
+                <th class="py-3 px-4 text-center">狀態</th>
+                <th class="py-3 px-4 text-right no-print">操作</th>
+              </tr>
+            </thead>
+            <tbody id="expense-table-body" class="divide-y divide-sand/60 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 行李清單與實用錦囊 -->
+    <section id="panel-checklist" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1 flex-1">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-lg font-bold text-sumi">行前打包清單</h2>
+            <span id="checklist-progress-label" class="text-sm font-bold text-matcha">0 / 0 已備妥 (0%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-linen rounded-full overflow-hidden">
+            <div id="checklist-progress-bar" class="h-full bg-matcha rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="text-xs text-stone pt-1">勾選狀態會自動儲存於瀏覽器，並與 Pending Items 連動。</p>
+        </div>
+
+        <form onsubmit="addPackingItem(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2 no-print">
+          <select id="pack-category" class="px-3 py-2 text-xs bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha">
+            <option value="證件與財物">證件與財物</option>
+            <option value="保暖與穿搭">保暖與穿搭</option>
+            <option value="電子與網卡">電子與網卡</option>
+            <option value="常備藥與個護">常備藥與個護</option>
+          </select>
+          <input id="pack-name" type="text" placeholder="新增打包物品..." required class="px-3 py-2 text-xs bg-washi border border-sand rounded-xl w-40 sm:w-48 focus:outline-none focus:border-matcha" />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-xs font-medium transition-all flex items-center gap-1 shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>新增</span>
+          </button>
+        </form>
+      </div>
+
+      <div id="packing-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <!-- 可編輯的實用錦囊卡片 -->
+      <div id="travel-tips-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-sand bg-white/60 py-5 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone">
+      <span>通用型旅遊行程規畫書範本 · 跨分頁即時連動與自動儲存</span>
+      <span>支援自由修改行程日期、目的地天氣、匯率與自訂地圖 ✦</span>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: 新增 / 編輯行程節點 ==================== -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sumi/40 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full border border-sand shadow-card overflow-hidden tab-panel-animate">
+      <div class="px-6 py-4 bg-washi border-b border-sand flex items-center justify-between">
+        <div>
+          <h3 id="modal-title" class="font-serif text-lg font-bold text-sumi">新增行程項目</h3>
+          <p class="text-[11px] text-stone">儲存後將同步更新總覽卡片、時間軸、地圖側欄與預算分析</p>
+        </div>
+        <button onclick="closeEventModal()" class="p-1.5 rounded-xl text-stone hover:text-sumi hover:bg-linen transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="event-form" onsubmit="saveEventForm(event)" class="p-6 space-y-3.5 max-h-[85vh] overflow-y-auto">
+        <input type="hidden" id="edit-event-id" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">行程日期</label>
+            <select id="event-day-index" required class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">時間 (24小時制)</label>
+            <input id="event-time" type="text" placeholder="例如：14:30" required class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">行程類別</label>
+            <select id="event-category" required class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha">
+              <option value="flight">✈️ 航班起降</option>
+              <option value="transport">🚐 接駁與交通</option>
+              <option value="hotel">🏨 飯店住宿</option>
+              <option value="food">🍽️ 餐飲美食</option>
+              <option value="activity">🚢 郵輪與景點</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">狀態標記</label>
+            <select id="event-status" class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha">
+              <option value="confirmed">已確認 / 排定</option>
+              <option value="pending">待確認 (Pending)</option>
+              <option value="highlight">重要提醒 / 需準時</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone mb-1">行程標題</label>
+          <input id="event-title" type="text" placeholder="例如：Dinner @ BEP PRIME" required class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone mb-1">地點 / 地址（選填，支援一鍵地圖與複製）</label>
+          <input id="event-location" type="text" placeholder="例如：12 Hàng Điếu, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội" class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 p-3 rounded-2xl bg-washi border border-sand/80">
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">連動預估花費 (NTD，選填)</label>
+            <input id="event-cost-ntd" type="number" min="0" step="1" placeholder="例如：1500" class="w-full px-3 py-1.5 text-sm bg-white border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">付款狀態</label>
+            <select id="event-cost-paid" class="w-full px-3 py-1.5 text-sm bg-white border border-sand rounded-xl focus:outline-none focus:border-matcha">
+              <option value="false">現地支付 / 未付</option>
+              <option value="true">已預付完成</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone mb-1">備註與貼心提醒（選填）</label>
+          <textarea id="event-note" rows="2" placeholder="例如：辦公大廳集合，最好提前 10 分鐘抵達" class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeEventModal()" class="px-4 py-2 rounded-xl bg-linen hover:bg-sand/70 text-sumi text-sm font-medium transition-colors">
+            取消
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-sm font-medium transition-colors shadow-soft">
+            儲存並同步全站
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: 旅程總設定（改為其他行程的總控台） ==================== -->
+  <div id="trip-settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-sumi/40 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full border border-sand shadow-card overflow-hidden tab-panel-animate">
+      <div class="px-6 py-4 bg-washi border-b border-sand flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-sumi">旅程設定｜日期、目的地與範本切換</h3>
+          <p class="text-[11px] text-stone">修改出發日期與天數後，全站每日行程、天氣與圖表將自動重算</p>
+        </div>
+        <button onclick="closeTripSettingsModal()" class="p-1.5 rounded-xl text-stone hover:text-sumi hover:bg-linen transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveTripSettings(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-stone mb-1">旅程主標題</label>
+            <input id="cfg-title" type="text" required class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">英文 / 地區副標</label>
+            <input id="cfg-badge" type="text" required class="w-full px-3 py-2 text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+          </div>
+        </div>
+
+        <!-- 核心：出發日期與天數設定 -->
+        <div class="p-4 rounded-2xl bg-matcha-light/50 border border-matcha/30 grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-matcha-dark mb-1">出發日期 (Start Date)</label>
+            <input id="cfg-start-date" type="date" required class="w-full px-3 py-2 text-sm bg-white border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-matcha-dark mb-1">旅遊總天數 (Days)</label>
+            <input id="cfg-num-days" type="number" min="1" max="14" required class="w-full px-3 py-2 text-sm bg-white border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+          </div>
+        </div>
+
+        <!-- 氣象雙城市與當地貨幣設定 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">主要預報城市</label>
+            <select id="cfg-primary-city" class="w-full px-3 py-2 text-xs sm:text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">次要預報城市</label>
+            <select id="cfg-secondary-city" class="w-full px-3 py-2 text-xs sm:text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1">當地貨幣 (自動抓匯)</label>
+            <select id="cfg-local-currency" class="w-full px-3 py-2 text-xs sm:text-sm bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha">
+              <option value="VND">VND 越南盾</option>
+              <option value="JPY">JPY 日圓</option>
+              <option value="KRW">KRW 韓元</option>
+              <option value="THB">THB 泰銖</option>
+              <option value="HKD">HKD 港幣</option>
+              <option value="EUR">EUR 歐元</option>
+              <option value="USD">USD 美金</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone mb-1">Google My Maps 分享網址（貼上即自動嵌入）</label>
+          <input id="cfg-map-url" type="url" placeholder="貼上 Google 我的地圖連結..." class="w-full px-3 py-2 text-xs bg-washi border border-sand rounded-xl focus:outline-none focus:border-matcha" />
+        </div>
+
+        <div class="pt-3 border-t border-sand flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="createNewBlankTrip()" class="px-3.5 py-2 rounded-xl bg-terracotta-light hover:bg-terracotta hover:text-white text-terracotta text-xs font-medium transition-colors">
+            清空並建立全新空白行程
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeTripSettingsModal()" class="px-4 py-2 rounded-xl bg-linen hover:bg-sand/70 text-sumi text-sm font-medium transition-colors">
+              取消
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-matcha hover:bg-matcha-dark text-white text-sm font-medium transition-colors shadow-soft">
+              套用設定
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT 核心應用程式邏輯 ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 常數與城市座標庫（支援未來切換為任何國家行程）
+    // =========================================================================
+    const STORAGE_KEY = 'universal_travel_planner_v2';
+
+    const CITY_PRESETS = {
+      hanoi:    { key: 'hanoi',    short: '河內',   display: '河內 Hanoi',     lat: 21.0285, lon: 105.8542 },
+      halong:   { key: 'halong',   short: '下龍灣', display: '下龍灣 Ha Long', lat: 20.9101, lon: 107.1839 },
+      tokyo:    { key: 'tokyo',    short: '東京',   display: '東京 Tokyo',     lat: 35.6762, lon: 139.6503 },
+      kyoto:    { key: 'kyoto',    short: '京都',   display: '京都 Kyoto',     lat: 35.0116, lon: 135.7681 },
+      osaka:    { key: 'osaka',    short: '大阪',   display: '大阪 Osaka',     lat: 34.6937, lon: 135.5023 },
+      sendai:   { key: 'sendai',   short: '仙台',   display: '仙台 Sendai',    lat: 38.2682, lon: 140.8694 },
+      seoul:    { key: 'seoul',    short: '首爾',   display: '首爾 Seoul',     lat: 37.5665, lon: 126.9780 },
+      bangkok:  { key: 'bangkok',  short: '曼谷',   display: '曼谷 Bangkok',   lat: 13.7563, lon: 100.5018 },
+      hongkong: { key: 'hongkong', short: '香港',   display: '香港 Hong Kong', lat: 22.3193, lon: 114.1694 },
+      taipei:   { key: 'taipei',   short: '台北',   display: '台北 Taipei',    lat: 25.0330, lon: 121.5654 }
+    };
+
+    const DEFAULT_DATA = {
+      tripConfig: {
+        title: '北越山海慢旅｜河內古街與下龍灣郵輪',
+        badge: 'NORTHERN VIETNAM · 5 DAYS',
+        startDate: '2026-12-16',
+        numDays: 5,
+        primaryCity: 'hanoi',
+        secondaryCity: 'halong',
+        localCurrency: 'VND',
+        customMapUrl: 'https://www.google.com.tw/maps/@21.0191036,105.7652712,12.54z/data=!4m2!6m1!1s1nhSBUiS35va8E_NU8bJrAdN4GmHl4Xg?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D'
+      },
+      rates: {
+        usdToLocal: 26027,
+        ntdToLocal: 790,
+        lastUpdated: '基準參考匯率 (2026/12)'
+      },
+      weather: {
+        current: {
+          primary: { temp: 25, code: 3, label: '多雲' },
+          secondary: { temp: 25, code: 3, label: '多雲' }
+        },
+        dailyPrimary: [
+          { min: 14, max: 17, code: 3, label: '多雲', rainProb: 15 },
+          { min: 14, max: 17, code: 3, label: '多雲', rainProb: 10 },
+          { min: 16, max: 18, code: 3, label: '多雲', rainProb: 15 },
+          { min: 16, max: 20, code: 2, label: '多雲時晴', rainProb: 15 },
+          { min: 15, max: 20, code: 1, label: '晴時多雲', rainProb: 10 }
+        ],
+        dailySecondary: [
+          { min: 15, max: 17, code: 3, label: '多雲', rainProb: 10 },
+          { min: 17, max: 18, code: 2, label: '多雲時晴', rainProb: 10 },
+          { min: 16, max: 18, code: 3, label: '多雲', rainProb: 15 },
+          { min: 17, max: 20, code: 2, label: '多雲時晴', rainProb: 10 },
+          { min: 16, max: 20, code: 1, label: '晴時多雲', rainProb: 10 }
+        ]
+      },
+      dayThemes: [
+        '啟程飛往河內・米其林星級饗宴',
+        '前進世界遺產・下龍灣大使號',
+        '下龍灣晨光返航・老城區越式佳餚',
+        '河內古街漫遊・文化咖啡巡禮',
+        '滿載回憶・平安賦歸台灣'
+      ],
+      dayCitySlots: ['primary', 'secondary', 'primary', 'primary', 'primary'],
+      pendingItems: [
+        {
+          id: 'p-1',
+          title: 'Visa application: pass or not?',
+          note: '確認越南電子簽證 (E-Visa) 審核狀態，核准後請列印紙本隨身攜帶（已連動行李清單）',
+          status: 'pending',
+          linkedPackingId: 'pk-2'
+        },
+        {
+          id: 'p-2',
+          title: '下龍灣 hotel',
+          note: '確認 Day 2 下龍灣住宿（Ambassador 號郵輪過夜艙房或岸上飯店，已連動住宿卡）',
+          status: 'pending',
+          linkedEventId: 'e-7'
+        }
+      ],
+      events: [
+        {
+          id: 'e-1',
+          dayIndex: 0,
+          time: '07:35',
+          category: 'flight',
+          status: 'highlight',
+          title: 'TPE T2 >> HAN T2 airport',
+          location: 'Taiwan Taoyuan International Airport Terminal 2',
+          note: '去程直飛 · 07:35 桃園 T2 起飛 → 09:50 抵達河內內排 T2（建議 05:35 抵達機場）',
+          costNtd: 9800,
+          costPaid: true
+        },
+        {
+          id: 'e-2',
+          dayIndex: 0,
+          time: '09:50',
+          category: 'transport',
+          status: 'confirmed',
+          title: 'Arrive Vietnam（抵達河內內排機場 HAN T2）',
+          location: 'Noi Bai International Airport Terminal 2, Hanoi',
+          note: '出示護照與紙本 E-Visa 入境，領取行李後領取網卡、兌換適量越南盾並乘車前往河內市區。',
+          costNtd: 600,
+          costPaid: false
+        },
+        {
+          id: 'e-3',
+          dayIndex: 0,
+          time: '15:00',
+          category: 'hotel',
+          status: 'confirmed',
+          title: 'San Boutique Hotel',
+          location: 'San Boutique Hotel, Hoan Kiem, Hanoi',
+          note: 'Night 1 · 河內還劍區精品設計飯店，辦理入住與稍作整頓。',
+          costNtd: 2600,
+          costPaid: true
+        },
+        {
+          id: 'e-4',
+          dayIndex: 0,
+          time: '18:15',
+          category: 'food',
+          status: 'highlight',
+          title: 'Dinner @ Nhà hàng Gia',
+          location: 'Nhà hàng Gia, 61 P. Văn Miếu, Đống Đa, Hà Nội',
+          note: '河內米其林一星當代越南料理，請預留塞車時間準時入席。',
+          costNtd: 3200,
+          costPaid: false
+        },
+        {
+          id: 'e-5',
+          dayIndex: 1,
+          time: '08:15',
+          category: 'transport',
+          status: 'highlight',
+          title: '河內大夏（辦公大廳 最好提前10分鐘）',
+          location: 'Hanoi Tower, 49 Hai Bà Trưng, Hoàn Kiếm, Hà Nội',
+          note: '建議 08:05 前抵達辦公大廳集合！搭乘接駁巴士前往下龍灣碼頭（11:30 登船）。',
+          costNtd: 0,
+          costPaid: true
+        },
+        {
+          id: 'e-6',
+          dayIndex: 1,
+          time: '11:30',
+          category: 'activity',
+          status: 'confirmed',
+          title: 'Ambassador號（下龍灣大使號郵輪）',
+          location: 'Ha Long International Cruise Port, Bai Chay, Ha Long',
+          note: '辦理登船手續與迎賓簡報，展開下龍灣石灰岩奇景巡航、洞穴探訪與船上饗宴。',
+          costNtd: 8500,
+          costPaid: true
+        },
+        {
+          id: 'e-7',
+          dayIndex: 1,
+          time: '19:00',
+          category: 'hotel',
+          status: 'pending',
+          title: '下龍灣 hotel / Ambassador 號住宿',
+          location: 'Ha Long Bay, Quang Ninh',
+          note: 'Night 2 · 需確認 Ambassador 號郵輪過夜艙房細節或下龍灣岸上飯店。',
+          costNtd: 0,
+          costPaid: false
+        },
+        {
+          id: 'e-8',
+          dayIndex: 2,
+          time: '10:30',
+          category: 'transport',
+          status: 'confirmed',
+          title: '下龍灣回程',
+          location: 'Ha Long Bay to Hanoi Old Quarter',
+          note: '結束下龍灣海上行程並辦理離船，搭乘接駁車返回河內市區。',
+          costNtd: 0,
+          costPaid: true
+        },
+        {
+          id: 'e-9',
+          dayIndex: 2,
+          time: '15:00',
+          category: 'hotel',
+          status: 'confirmed',
+          title: 'Solaria Tesori',
+          location: 'Solaria Tesori Hotel, Hoan Kiem, Hanoi',
+          note: 'Night 3 · 入住河內老城區精品飯店 Solaria Tesori（連住兩晚）。',
+          costNtd: 5400,
+          costPaid: true
+        },
+        {
+          id: 'e-10',
+          dayIndex: 2,
+          time: '18:30',
+          category: 'food',
+          status: 'highlight',
+          title: 'Dinner @ BEP PRIME',
+          location: '12 Hàng Điếu, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội',
+          note: '位於河內古街的人氣精緻越式餐廳，可點擊「複製地址」直接用 Grab 導航前往。',
+          costNtd: 1500,
+          costPaid: false
+        },
+        {
+          id: 'e-11',
+          dayIndex: 3,
+          time: '10:00',
+          category: 'activity',
+          status: 'confirmed',
+          title: '河內三十六古街與文化咖啡漫遊（自由探索）',
+          location: 'Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội',
+          note: '聖若瑟大教堂 → 還劍湖 → 品嚐越式蛋咖啡與烤肉米線（Bún Chả）、採購伴手禮。',
+          costNtd: 3800,
+          costPaid: false
+        },
+        {
+          id: 'e-12',
+          dayIndex: 3,
+          time: '21:00',
+          category: 'hotel',
+          status: 'confirmed',
+          title: 'Solaria Tesori（續住 Night 4）',
+          location: 'Solaria Tesori Hotel, Hoan Kiem, Hanoi',
+          note: 'Night 4 · 河內老城區連住第 2 晚，睡前可先整理托運行李。',
+          costNtd: 0,
+          costPaid: true
+        },
+        {
+          id: 'e-13',
+          dayIndex: 4,
+          time: '12:00',
+          category: 'activity',
+          status: 'confirmed',
+          title: '飯店退房・老城區最後巡禮與午餐',
+          location: 'Solaria Tesori Hotel, Hoan Kiem, Hanoi',
+          note: '12:00 退房寄放行李，享用法國麵包或河粉後，約 14:30 搭車前往內排機場 T2。',
+          costNtd: 1400,
+          costPaid: false
+        },
+        {
+          id: 'e-14',
+          dayIndex: 4,
+          time: '17:30',
+          category: 'flight',
+          status: 'highlight',
+          title: 'HAN T2 >> TPE T1',
+          location: 'Noi Bai International Airport Terminal 2, Hanoi',
+          note: '回程直飛 · 17:30 河內 T2 起飛 → 21:10 抵達桃園第一航廈 (T1)。',
+          costNtd: 0,
+          costPaid: true
+        },
+        {
+          id: 'e-15',
+          dayIndex: 4,
+          time: '21:10',
+          category: 'flight',
+          status: 'confirmed',
+          title: 'Arrive Taiwan（平安抵達台灣桃園機場 T1）',
+          location: 'Taiwan Taoyuan International Airport Terminal 1',
+          note: '抵達桃園國際機場第一航廈，圓滿結束五天四夜北越之旅！',
+          costNtd: 0,
+          costPaid: true
+        }
+      ],
+      extraExpenses: [],
+      packingList: [
+        { id: 'pk-1', category: '證件與財物', name: '護照正本（效期 6 個月以上）', checked: true },
+        { id: 'pk-2', category: '證件與財物', name: '越南 E-Visa 電子簽證「紙本列印件」', checked: false },
+        { id: 'pk-3', category: '證件與財物', name: '美金百元大鈔 / 新台幣（兌換當地貨幣用）', checked: true },
+        { id: 'pk-4', category: '證件與財物', name: '海外高回饋信用卡（綁定叫車 App）', checked: true },
+        { id: 'pk-5', category: '保暖與穿搭', name: '防風薄外套 / 針織開襟衫（早晚與海風防風）', checked: true },
+        { id: 'pk-6', category: '保暖與穿搭', name: '長袖薄上衣與長褲（舒適洋蔥式穿法）', checked: false },
+        { id: 'pk-7', category: '保暖與穿搭', name: '好走的休閒鞋（城市古街長時間漫步用）', checked: true },
+        { id: 'pk-8', category: '保暖與穿搭', name: '正式休閒服裝（精緻餐廳晚餐禮儀）', checked: false },
+        { id: 'pk-9', category: '電子與網卡', name: '旅遊 4G/5G 網卡或 eSIM（確認已開通）', checked: false },
+        { id: 'pk-10', category: '電子與網卡', name: '行動電源（務必放隨身手提行李）與充電線', checked: true },
+        { id: 'pk-11', category: '電子與網卡', name: '萬國轉接頭', checked: false },
+        { id: 'pk-12', category: '常備藥與個護', name: '腸胃藥、暈船藥、個人常備藥品', checked: false },
+        { id: 'pk-13', category: '常備藥與個護', name: '保濕乳液、護唇膏與折疊晴雨傘', checked: false }
+      ],
+      tips: [
+        {
+          id: 'tip-1',
+          icon: 'file-check-2',
+          color: 'ochre',
+          title: '1. 簽證與入境文件提醒',
+          body: '電子簽證核准後，務必下載 PDF 並列印出紙本隨身攜帶。登機報到與抵達機場移民官查驗時皆需出示紙本簽證與護照（效期需 6 個月以上）。'
+        },
+        {
+          id: 'tip-2',
+          icon: 'ship',
+          color: 'matcha',
+          title: '2. 郵輪與接駁集合須知',
+          body: '重要接駁或登船日建議提前 10 分鐘抵達集合大廳，並隨身攜帶護照正本供港務或報到櫃檯核對，大件行李可先寄放市區飯店。'
+        },
+        {
+          id: 'tip-3',
+          icon: 'smartphone',
+          color: 'terracotta',
+          title: '3. 當地叫車與換匯建議',
+          body: '出發前先下載當地主流叫車 App（如 Grab / Uber）並綁定信用卡，下車免找零最安心；機場可先換少量現金，市區銀樓或換匯所匯率通常更佳。'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 2. 狀態管理（LocalStorage 讀寫、JSON 匯入匯出、新行程建立）
+    // =========================================================================
+    let appState = loadState();
+    let activeTab = 'overview';
+    let selectedDayFilter = 'all';
+    let categoryChartInstance = null;
+    let dailyChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return structuredClone(DEFAULT_DATA);
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          tripConfig: { ...DEFAULT_DATA.tripConfig, ...(parsed.tripConfig || {}) },
+          rates: { ...DEFAULT_DATA.rates, ...(parsed.rates || {}) },
+          weather: { ...DEFAULT_DATA.weather, ...(parsed.weather || {}) }
+        };
+      } catch (err) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('無法寫入 LocalStorage', err);
+      }
+    }
+
+    function exportTripData() {
+      const slug = (appState.tripConfig.startDate || 'trip').replace(/-/g, '');
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `travel-itinerary-${slug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 行程備份檔');
+    }
+
+    function handleImportJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.tripConfig || !Array.isArray(imported.events)) {
+            throw new Error('格式不符合行程檔案規範');
+          }
+          appState = {
+            ...structuredClone(DEFAULT_DATA),
+            ...imported
+          };
+          selectedDayFilter = 'all';
+          saveState();
+          syncAllPages();
+          fetchLiveExchangeRates(false);
+          fetchLiveWeatherForecast(false);
+          showToast('已成功匯入行程檔案！');
+        } catch (err) {
+          showToast('匯入失敗：檔案格式不正確', 'warn');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultData() {
+      if (!confirm('確定要還原為初始預設的北越行程資料嗎？')) return;
+      appState = structuredClone(DEFAULT_DATA);
+      selectedDayFilter = 'all';
+      saveState();
+      syncAllPages();
+      fetchLiveExchangeRates(false);
+      fetchLiveWeatherForecast(false);
+      showToast('已還原為初始北越行程資料');
+    }
+
+    function createNewBlankTrip() {
+      if (!confirm('確定要清空現有行程並建立全新空白範本嗎？（建議先按「匯出」備份目前行程）')) return;
+      const title = document.getElementById('cfg-title').value.trim() || '我的下一趟旅行';
+      const badge = document.getElementById('cfg-badge').value.trim() || 'CUSTOM TRIP';
+      const startDate = document.getElementById('cfg-start-date').value || '2027-01-01';
+      const numDays = Math.min(Math.max(parseInt(document.getElementById('cfg-num-days').value, 10) || 4, 1), 14);
+      const primaryCity = document.getElementById('cfg-primary-city').value || 'tokyo';
+      const secondaryCity = document.getElementById('cfg-secondary-city').value || 'kyoto';
+      const localCurrency = document.getElementById('cfg-local-currency').value || 'JPY';
+      const customMapUrl = document.getElementById('cfg-map-url').value.trim();
+
+      appState.tripConfig = {
+        title,
+        badge,
+        startDate,
+        numDays,
+        primaryCity,
+        secondaryCity,
+        localCurrency,
+        customMapUrl
+      };
+      appState.dayThemes = Array.from({ length: numDays }, (_, i) => `Day ${i + 1} 精彩探索主題（點擊修改）`);
+      appState.dayCitySlots = Array.from({ length: numDays }, () => 'primary');
+      appState.pendingItems = [
+        { id: 'p-' + Date.now(), title: '機票與護照效期確認', note: '確認護照效期 6 個月以上與電子機票', status: 'pending' }
+      ];
+      appState.events = [];
+      appState.extraExpenses = [];
+      selectedDayFilter = 'all';
+
+      saveState();
+      closeTripSettingsModal();
+      syncAllPages();
+      fetchLiveExchangeRates(false);
+      fetchLiveWeatherForecast(false);
+      showToast('已建立全新空白行程範本！');
+    }
+
+    // =========================================================================
+    // 3. 動態日期引擎（根據 startDate 與 numDays 自動生成每日結構）
+    // =========================================================================
+    function getGeneratedDays() {
+      const startStr = appState.tripConfig.startDate || '2026-12-16';
+      const numDays = Math.min(Math.max(Number(appState.tripConfig.numDays) || 5, 1), 14);
+      const weekdays = ['Sun.', 'Mon.', 'Tue.', 'Wed.', 'Thu.', 'Fri.', 'Sat.'];
+      const [year, month, day] = startStr.split('-').map(Number);
+      const baseDate = new Date(year, (month || 1) - 1, day || 1);
+
+      const days = [];
+      for (let i = 0; i < numDays; i++) {
+        const cur = new Date(baseDate);
+        cur.setDate(baseDate.getDate() + i);
+        const yyyy = cur.getFullYear();
+        const mm = String(cur.getMonth() + 1).padStart(2, '0');
+        const dd = String(cur.getDate()).padStart(2, '0');
+
+        days.push({
+          dayIndex: i,
+          date: `${mm}/${dd}`,
+          fullDate: `${yyyy}-${mm}-${dd}`,
+          weekday: weekdays[cur.getDay()],
+          label: `Day ${i + 1}`,
+          theme: appState.dayThemes[i] || `Day ${i + 1} 行程主題（點擊修改）`,
+          citySlot: appState.dayCitySlots[i] || 'primary'
+        });
+      }
+      return days;
+    }
+
+    function updateCountdown() {
+      const days = getGeneratedDays();
+      if (days.length === 0) return;
+      const firstDay = days[0];
+      const lastDay = days[days.length - 1];
+
+      const tripStart = new Date(`${firstDay.fullDate}T00:00:00`);
+      const tripEnd = new Date(`${lastDay.fullDate}T23:59:59`);
+      const now = new Date();
+      const labelEl = document.getElementById('countdown-text');
+
+      if (now < tripStart) {
+        const diffDays = Math.ceil((tripStart - now) / 86400000);
+        labelEl.textContent = `距離出發還有 ${diffDays} 天`;
+      } else if (now <= tripEnd) {
+        const currentDay = Math.floor((now - tripStart) / 86400000) + 1;
+        labelEl.textContent = `旅途進行中 · Day ${Math.min(currentDay, days.length)}`;
+      } else {
+        labelEl.textContent = `${firstDay.fullDate.slice(0, 4)} 美好回憶錄`;
+      }
+    }
+
+    // 旅程設定視窗操作
+    function populateCitySelects() {
+      const optionsHtml = Object.values(CITY_PRESETS)
+        .map(c => `<option value="${c.key}">${c.display}</option>`)
+        .join('');
+      document.getElementById('cfg-primary-city').innerHTML = optionsHtml;
+      document.getElementById('cfg-secondary-city').innerHTML = optionsHtml;
+    }
+
+    function openTripSettingsModal() {
+      populateCitySelects();
+      const cfg = appState.tripConfig;
+      document.getElementById('cfg-title').value = cfg.title || '';
+      document.getElementById('cfg-badge').value = cfg.badge || '';
+      document.getElementById('cfg-start-date').value = cfg.startDate || '2026-12-16';
+      document.getElementById('cfg-num-days').value = cfg.numDays || 5;
+      document.getElementById('cfg-primary-city').value = cfg.primaryCity || 'hanoi';
+      document.getElementById('cfg-secondary-city').value = cfg.secondaryCity || 'halong';
+      document.getElementById('cfg-local-currency').value = cfg.localCurrency || 'VND';
+      document.getElementById('cfg-map-url').value = cfg.customMapUrl || '';
+
+      const modal = document.getElementById('trip-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeTripSettingsModal() {
+      const modal = document.getElementById('trip-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTripSettings(event) {
+      event.preventDefault();
+      const prevCurrency = appState.tripConfig.localCurrency;
+      const prevPrimary = appState.tripConfig.primaryCity;
+      const prevSecondary = appState.tripConfig.secondaryCity;
+
+      const numDays = Math.min(Math.max(parseInt(document.getElementById('cfg-num-days').value, 10) || 5, 1), 14);
+
+      appState.tripConfig = {
+        title: document.getElementById('cfg-title').value.trim(),
+        badge: document.getElementById('cfg-badge').value.trim(),
+        startDate: document.getElementById('cfg-start-date').value,
+        numDays,
+        primaryCity: document.getElementById('cfg-primary-city').value,
+        secondaryCity: document.getElementById('cfg-secondary-city').value,
+        localCurrency: document.getElementById('cfg-local-currency').value,
+        customMapUrl: document.getElementById('cfg-map-url').value.trim()
+      };
+
+      while (appState.dayThemes.length < numDays) {
+        const idx = appState.dayThemes.length;
+        appState.dayThemes.push(`Day ${idx + 1} 行程主題（點擊修改）`);
+      }
+      while (appState.dayCitySlots.length < numDays) {
+        appState.dayCitySlots.push('primary');
+      }
+
+      if (selectedDayFilter !== 'all' && Number(selectedDayFilter) >= numDays) {
+        selectedDayFilter = 'all';
+      }
+
+      saveState();
+      closeTripSettingsModal();
+      syncAllPages();
+
+      if (prevCurrency !== appState.tripConfig.localCurrency) {
+        fetchLiveExchangeRates(true);
+      }
+      if (prevPrimary !== appState.tripConfig.primaryCity || prevSecondary !== appState.tripConfig.secondaryCity) {
+        fetchLiveWeatherForecast(true);
+      }
+
+      showToast('已套用旅程設定並同步所有日期與頁面');
+    }
+
+    // =========================================================================
+    // 4. 外部即時 API（匯率 API 與 Open-Meteo 氣象預報 API）
+    // =========================================================================
+    function decodeWeatherCode(code) {
+      if (code === 0) return { label: '晴朗', icon: 'sun', color: 'text-ochre' };
+      if (code === 1 || code === 2) return { label: '晴時多雲', icon: 'cloud-sun', color: 'text-ochre' };
+      if (code === 3) return { label: '多雲', icon: 'cloud', color: 'text-matcha' };
+      if (code === 45 || code === 48) return { label: '有霧', icon: 'cloud-fog', color: 'text-stone' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+        return { label: '短暫雨', icon: 'cloud-rain', color: 'text-terracotta' };
+      }
+      return { label: '多雲', icon: 'cloud', color: 'text-matcha' };
+    }
+
+    function getDayWeatherInfo(dayInfo) {
+      const cfg = appState.tripConfig;
+      const isSecondary = dayInfo.citySlot === 'secondary';
+      const presetKey = isSecondary ? cfg.secondaryCity : cfg.primaryCity;
+      const cityMeta = CITY_PRESETS[presetKey] || CITY_PRESETS.hanoi;
+      const dailyList = isSecondary ? appState.weather.dailySecondary : appState.weather.dailyPrimary;
+      const forecast = dailyList[dayInfo.dayIndex] || { min: 16, max: 21, code: 2, label: '晴時多雲', rainProb: 15 };
+
+      return {
+        cityShort: cityMeta.short,
+        cityDisplay: cityMeta.display,
+        ...forecast
+      };
+    }
+
+    function toggleDayWeatherCity(dayIndex) {
+      const current = appState.dayCitySlots[dayIndex] || 'primary';
+      appState.dayCitySlots[dayIndex] = current === 'primary' ? 'secondary' : 'primary';
+      saveState();
+      syncAllPages();
+
+      const days = getGeneratedDays();
+      const targetDay = days[dayIndex];
+      if (targetDay) {
+        const w = getDayWeatherInfo(targetDay);
+        showToast(`已切換 ${targetDay.date} 預報地點為：${w.cityDisplay}`);
+      }
+    }
+
+    async function fetchLiveWeatherForecast(manualTrigger = false) {
+      const refreshBtn = document.getElementById('btn-refresh-weather');
+      if (refreshBtn) refreshBtn.classList.add('animate-spin');
+
+      try {
+        const cfg = appState.tripConfig;
+        const pCity = CITY_PRESETS[cfg.primaryCity] || CITY_PRESETS.hanoi;
+        const sCity = CITY_PRESETS[cfg.secondaryCity] || CITY_PRESETS.halong;
+
+        const buildUrl = (lat, lon) =>
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`;
+
+        const [pRes, sRes] = await Promise.all([
+          fetch(buildUrl(pCity.lat, pCity.lon), { cache: 'no-store' }),
+          fetch(buildUrl(sCity.lat, sCity.lon), { cache: 'no-store' })
+        ]);
+
+        if (!pRes.ok || !sRes.ok) throw new Error('Weather API unavailable');
+        const [pData, sData] = await Promise.all([pRes.json(), sRes.json()]);
+
+        if (pData.current) {
+          const info = decodeWeatherCode(pData.current.weather_code);
+          appState.weather.current.primary = {
+            temp: Math.round(pData.current.temperature_2m),
+            code: pData.current.weather_code,
+            label: info.label
+          };
+        }
+        if (sData.current) {
+          const info = decodeWeatherCode(sData.current.weather_code);
+          appState.weather.current.secondary = {
+            temp: Math.round(sData.current.temperature_2m),
+            code: sData.current.weather_code,
+            label: info.label
+          };
+        }
+
+        const days = getGeneratedDays();
+        days.forEach((d, idx) => {
+          [
+            ['dailyPrimary', pData],
+            ['dailySecondary', sData]
+          ].forEach(([targetKey, src]) => {
+            if (src.daily && Array.isArray(src.daily.time)) {
+              const foundIdx = src.daily.time.indexOf(d.fullDate);
+              if (foundIdx !== -1) {
+                const code = src.daily.weather_code[foundIdx];
+                const wInfo = decodeWeatherCode(code);
+                appState.weather[targetKey][idx] = {
+                  min: Math.round(src.daily.temperature_2m_min[foundIdx]),
+                  max: Math.round(src.daily.temperature_2m_max[foundIdx]),
+                  code,
+                  label: wInfo.label,
+                  rainProb: src.daily.precipitation_probability_max[foundIdx] ?? 15
+                };
+              }
+            }
+          });
+        });
+
+        saveState();
+        syncAllPages();
+        if (manualTrigger) {
+          showToast(`已更新 ${pCity.short} 與 ${sCity.short} 最新天氣預報`);
+        }
+      } catch (err) {
+        if (manualTrigger) {
+          showToast('目前無法連線氣象伺服器，已顯示最新預報資料', 'warn');
+        }
+      } finally {
+        if (refreshBtn) refreshBtn.classList.remove('animate-spin');
+      }
+    }
+
+    async function fetchLiveExchangeRates(manualTrigger = false) {
+      const statusEl = document.getElementById('fx-status-text');
+      const refreshBtn = document.getElementById('btn-refresh-fx');
+      if (refreshBtn) refreshBtn.classList.add('animate-spin');
+
+      try {
+        const localCurr = appState.tripConfig.localCurrency || 'VND';
+        const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+        if (!res.ok) throw new Error('FX API unavailable');
+        const data = await res.json();
+
+        if (data && data.result === 'success' && data.rates && data.rates[localCurr] && data.rates.TWD) {
+          const usdToLocal = Number(data.rates[localCurr]);
+          const ntdToLocal = Number((usdToLocal / data.rates.TWD).toFixed(usdToLocal > 100 ? 2 : 4));
+          const nowTime = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+
+          appState.rates.usdToLocal = usdToLocal > 100 ? Math.round(usdToLocal) : Number(usdToLocal.toFixed(2));
+          appState.rates.ntdToLocal = ntdToLocal;
+          appState.rates.lastUpdated = `即時連線更新 (${nowTime})`;
+          saveState();
+
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-matcha"></span><span>${escapeHtml(appState.rates.lastUpdated)}</span>`;
+            statusEl.className = 'text-[11px] text-matcha flex items-center gap-1 font-medium';
+          }
+
+          syncAllPages();
+          if (manualTrigger) {
+            showToast(`已更新即時匯率：1 USD = ${appState.rates.usdToLocal.toLocaleString()} ${localCurr}`);
+          }
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-ochre"></span><span>${escapeHtml(appState.rates.lastUpdated)}（可手動調整）</span>`;
+          statusEl.className = 'text-[11px] text-ochre-dark flex items-center gap-1';
+        }
+      } finally {
+        if (refreshBtn) refreshBtn.classList.remove('animate-spin');
+      }
+    }
+
+    // =========================================================================
+    // 5. 共用工具函式（圖示刷新、數字過場、Toast、剪貼簿、分頁切換）
+    // =========================================================================
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function animateNumber(element, targetValue, prefix = '', suffix = '', duration = 380) {
+      if (!element) return;
+      const startValue = parseFloat(element.textContent.replace(/[^\d.-]/g, '')) || 0;
+      if (startValue === targetValue) {
+        element.textContent = `${prefix}${targetValue.toLocaleString()}${suffix}`;
+        return;
+      }
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(startValue + (targetValue - startValue) * eased);
+        element.textContent = `${prefix}${current.toLocaleString()}${suffix}`;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          element.textContent = `${prefix}${targetValue.toLocaleString()}${suffix}`;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success' ? 'bg-sumi' : 'bg-terracotta';
+      toast.className = `${bgClass} text-white px-4 py-2.5 rounded-2xl shadow-card text-xs sm:text-sm font-medium flex items-center gap-2 tab-panel-animate pointer-events-auto`;
+      toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-ochre"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      refreshIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg || '已複製到剪貼簿'))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg || '已複製到剪貼簿');
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabId;
+        btn.className = isTarget
+          ? 'nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all bg-matcha text-white shadow-soft'
+          : 'nav-tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all text-stone hover:text-sumi hover:bg-linen/80';
+      });
+
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+        panel.classList.remove('tab-panel-animate');
+      });
+
+      const activePanel = document.getElementById(`panel-${tabId}`);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        void activePanel.offsetWidth;
+        activePanel.classList.add('tab-panel-animate');
+      }
+
+      if (tabId === 'budget') {
+        renderOrUpdateCharts();
+      }
+      refreshIcons();
+    }
+
+    function jumpToDay(dayIndex) {
+      selectedDayFilter = String(dayIndex);
+      switchTab('itinerary');
+      renderDayFilterPills();
+      renderItinerary();
+    }
+
+    // =========================================================================
+    // 6. 頁首與總覽頁面渲染（包含 Pending Items 與三張動態連動卡）
+    // =========================================================================
+    function renderHeaderMeta() {
+      const cfg = appState.tripConfig;
+      const days = getGeneratedDays();
+      const first = days[0];
+      const last = days[days.length - 1];
+
+      document.title = `${cfg.title}｜旅遊行程規畫書`;
+      document.getElementById('header-badge').textContent = cfg.badge;
+      document.getElementById('header-title').textContent = cfg.title;
+
+      if (first && last) {
+        const yearPrefix = first.fullDate.slice(0, 4);
+        document.getElementById('header-date-range').textContent =
+          `${yearPrefix}/${first.date} (${first.weekday}) – ${last.date} (${last.weekday})`;
+      }
+
+      const pCity = CITY_PRESETS[cfg.primaryCity] || CITY_PRESETS.hanoi;
+      const sCity = CITY_PRESETS[cfg.secondaryCity] || CITY_PRESETS.halong;
+      const curP = appState.weather.current.primary;
+      const curS = appState.weather.current.secondary;
+      const forecasts = days.map(d => getDayWeatherInfo(d));
+      const minT = Math.min(...forecasts.map(f => f.min));
+      const maxT = Math.max(...forecasts.map(f => f.max));
+
+      document.getElementById('header-weather-text').textContent =
+        `${pCity.short}即時 ${curP.temp}°C · ${sCity.short}即時 ${curS.temp}°C ｜ 行程預報 ${minT}°C–${maxT}°C`;
+    }
+
+    function renderOverview() {
+      renderHeaderMeta();
+      const days = getGeneratedDays();
+      const openCount = appState.pendingItems.filter(i => i.status !== 'done').length;
+
+      document.getElementById('nav-pending-count').textContent = openCount;
+      document.getElementById('nav-events-count').textContent = appState.events.length;
+      animateNumber(document.getElementById('stat-pending-open'), openCount);
+      animateNumber(document.getElementById('stat-total-events'), appState.events.length);
+
+      const nightsCount = Math.max(days.length - 1, 0);
+      document.getElementById('stat-days-summary').textContent = `橫跨 ${days.length} 天 ${nightsCount} 夜完整規劃`;
+
+      const pendingSub = document.getElementById('stat-pending-sub');
+      pendingSub.textContent = openCount === 0
+        ? '所有行前確認事項皆已完成！'
+        : `尚有 ${openCount} 項行前關鍵事項待確認`;
+      pendingSub.className = openCount === 0
+        ? 'text-[11px] text-matcha mt-1 font-medium'
+        : 'text-[11px] text-ochre-dark mt-1';
+
+      // 1. 渲染 Pending Items
+      const pendingList = document.getElementById('pending-items-list');
+      if (appState.pendingItems.length === 0) {
+        pendingList.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-stone">目前沒有待確認事項，可從上方輸入框新增。</div>`;
+      } else {
+        pendingList.innerHTML = appState.pendingItems.map((item, idx) => {
+          const isDone = item.status === 'done';
+          return `
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-washi/60 transition-colors">
+              <div class="flex items-start gap-3">
+                <button onclick="togglePendingStatus('${item.id}')" class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center transition-all shrink-0 ${isDone ? 'bg-matcha border-matcha text-white' : 'bg-white border-ochre text-ochre hover:bg-ochre-light'}">
+                  <i data-lucide="${isDone ? 'check' : 'help-circle'}" class="w-3.5 h-3.5"></i>
+                </button>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-stone">${idx + 1})</span>
+                    <span class="text-sm sm:text-base font-bold ${isDone ? 'line-through text-stone' : 'text-sumi'}">${escapeHtml(item.title)}</span>
+                    <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${isDone ? 'bg-matcha-light text-matcha' : 'bg-ochre-light text-ochre-dark'}">
+                      ${isDone ? '已通過 / 已確認' : '待確認 Pending'}
+                    </span>
+                  </div>
+                  <p class="text-xs text-stone mt-1">${escapeHtml(item.note || '')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 self-end sm:self-center no-print">
+                <button onclick="editPendingNote('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-xs text-stone hover:text-sumi hover:bg-linen transition-colors inline-flex items-center gap-1">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>備註</span>
+                </button>
+                <button onclick="deletePendingItem('${item.id}')" class="p-1.5 rounded-lg text-stone hover:text-terracotta hover:bg-terracotta-light transition-colors">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const validEvents = appState.events
+        .filter(e => e.dayIndex < days.length)
+        .sort((a, b) => (a.dayIndex - b.dayIndex) || a.time.localeCompare(b.time));
+
+      // 2. 動態航班卡片
+      const flights = validEvents.filter(e => e.category === 'flight');
+      document.getElementById('overview-flights-badge').textContent = `${flights.length} 筆航班`;
+      document.getElementById('overview-flights-list').innerHTML = flights.length === 0
+        ? `<div class="p-4 text-center text-xs text-stone bg-washi rounded-2xl border border-dashed border-sand">尚無航班資料，新增「航班起降」行程將自動同步顯示。</div>`
+        : flights.map(fl => {
+            const dInfo = days[fl.dayIndex];
+            const isReturn = fl.dayIndex === days.length - 1 && days.length > 1;
+            return `
+              <div onclick="openEditEventModal('${fl.id}')" class="cursor-pointer p-3.5 rounded-2xl bg-washi hover:bg-linen/70 border border-sand/80 hover:border-matcha transition-all group">
+                <div class="flex items-center justify-between text-xs text-stone mb-1">
+                  <span class="font-semibold ${isReturn ? 'text-terracotta' : 'text-matcha'}">${dInfo.date} (${dInfo.weekday}) · ${escapeHtml(fl.time)}</span>
+                  <span class="text-[10px] text-stone group-hover:text-matcha">點擊編輯 ✎</span>
+                </div>
+                <div class="font-serif text-sm sm:text-base font-bold text-sumi">${escapeHtml(fl.title)}</div>
+                ${fl.note ? `<p class="text-[11px] text-stone mt-1 line-clamp-2">${escapeHtml(fl.note)}</p>` : ''}
+              </div>
+            `;
+          }).join('');
+
+      // 3. 動態住宿卡片
+      const hotels = validEvents.filter(e => e.category === 'hotel');
+      document.getElementById('overview-hotels-badge').textContent = `${hotels.length} 晚住宿`;
+      document.getElementById('overview-hotels-list').innerHTML = hotels.length === 0
+        ? `<div class="p-4 text-center text-xs text-stone bg-washi rounded-2xl border border-dashed border-sand">尚無住宿資料，新增「飯店住宿」行程將自動同步顯示。</div>`
+        : hotels.map((ht, index) => {
+            const dInfo = days[ht.dayIndex];
+            const isPending = ht.status === 'pending';
+            return `
+              <div onclick="openEditEventModal('${ht.id}')" class="cursor-pointer p-3 rounded-2xl ${isPending ? 'bg-ochre-light/40 border-ochre/50' : 'bg-washi hover:bg-linen/70 border-sand/80'} border hover:border-matcha transition-all flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <span class="text-[11px] font-semibold ${isPending ? 'text-ochre-dark' : 'text-matcha'}">Night ${index + 1} · ${dInfo.date} (${dInfo.weekday})</span>
+                  <h4 class="text-sm font-bold text-sumi mt-0.5 truncate">${escapeHtml(ht.title)}</h4>
+                  <p class="text-xs text-stone mt-0.5 line-clamp-1">${escapeHtml(ht.note || ht.location || '')}</p>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-medium shrink-0 ${isPending ? 'bg-ochre-light text-ochre-dark' : 'bg-matcha-light text-matcha'}">
+                  ${isPending ? 'Pending' : '已排定'}
+                </span>
+              </div>
+            `;
+          }).join('');
+
+      // 4. 動態預約餐廳與重要集合卡片
+      const diningAndHighlights = validEvents.filter(
+        e => e.category === 'food' || (e.status === 'highlight' && e.category !== 'flight' && e.category !== 'hotel')
+      );
+      document.getElementById('overview-dining-badge').textContent = `${diningAndHighlights.length} 處重點`;
+      document.getElementById('overview-dining-list').innerHTML = diningAndHighlights.length === 0
+        ? `<div class="p-4 text-center text-xs text-stone bg-washi rounded-2xl border border-dashed border-sand">尚無餐廳或集合節點。</div>`
+        : diningAndHighlights.map(item => {
+            const dInfo = days[item.dayIndex];
+            const isFood = item.category === 'food';
+            const copyTarget = item.location || item.title;
+            return `
+              <div class="p-3 rounded-2xl bg-washi hover:bg-white border border-sand/80 hover:border-matcha transition-all">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold ${isFood ? 'text-terracotta' : 'text-matcha'}">${dInfo.date} (${dInfo.weekday}) · ${escapeHtml(item.time)}</span>
+                  <div class="flex items-center gap-2 shrink-0 no-print">
+                    <button onclick="copyText('${escapeHtml(copyTarget).replace(/'/g, "\\'")}', '已複製：${escapeHtml(item.title).replace(/'/g, "\\'")}')" class="text-[11px] text-stone hover:text-sumi inline-flex items-center gap-0.5">
+                      <i data-lucide="copy" class="w-3 h-3"></i>
+                      <span>複製地址</span>
+                    </button>
+                    ${item.location ? `
+                      <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}" target="_blank" rel="noopener" class="text-[11px] text-matcha hover:underline inline-flex items-center gap-0.5">
+                        <span>地圖</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                      </a>
+                    ` : ''}
+                  </div>
+                </div>
+                <h4 onclick="openEditEventModal('${item.id}')" class="cursor-pointer text-sm font-bold text-sumi mt-0.5 hover:text-matcha transition-colors">
+                  ${escapeHtml(item.title)}
+                </h4>
+                <p class="text-[11px] text-stone mt-0.5 truncate">${escapeHtml(item.location || item.note || '')}</p>
+              </div>
+            `;
+          }).join('');
+
+      // 5. 五日（或多日）快速預覽網格
+      document.getElementById('overview-days-grid').innerHTML = days.map(d => {
+        const dayEvents = validEvents.filter(e => e.dayIndex === d.dayIndex);
+        const w = getDayWeatherInfo(d);
+        const wIcon = decodeWeatherCode(w.code);
+        return `
+          <div onclick="jumpToDay(${d.dayIndex})" class="cursor-pointer text-left p-4 rounded-2xl bg-washi hover:bg-white border border-sand hover:border-matcha hover:-translate-y-0.5 hover:shadow-soft transition-all flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold tracking-wider uppercase text-matcha">${d.label}</span>
+                <span class="text-xs font-medium text-stone">${d.date} (${d.weekday})</span>
+              </div>
+
+              <div id="overview-theme-wrapper-${d.dayIndex}" class="mt-1.5" onclick="event.stopPropagation(); startEditDayTheme(${d.dayIndex}, 'overview')">
+                <div title="點擊直接修改當日標語" class="inline-flex items-start gap-1 font-serif text-sm font-bold text-sumi hover:text-matcha transition-colors rounded px-1 -mx-1 py-0.5 hover:bg-matcha-light/60">
+                  <span>${escapeHtml(d.theme)}</span>
+                  <i data-lucide="pencil" class="w-3 h-3 text-stone/60 mt-1 shrink-0"></i>
+                </div>
+              </div>
+
+              <div onclick="event.stopPropagation(); toggleDayWeatherCity(${d.dayIndex})" title="點擊切換主／次預報城市" class="mt-2 px-2.5 py-1.5 rounded-xl bg-white hover:bg-linen/60 border border-sand/80 flex items-center justify-between text-[11px] transition-colors">
+                <span class="inline-flex items-center gap-1 font-semibold text-sumi">
+                  <i data-lucide="${wIcon.icon}" class="w-3.5 h-3.5 ${wIcon.color} shrink-0"></i>
+                  <span>${w.cityShort} ${w.min}°–${w.max}°C</span>
+                </span>
+                <span class="text-stone">${w.rainProb}%雨</span>
+              </div>
+
+              <ul class="mt-2.5 space-y-1">
+                ${dayEvents.slice(0, 3).map(ev => `
+                  <li class="text-[11px] text-stone truncate flex items-center gap-1.5">
+                    <span class="font-semibold text-sumi shrink-0">${escapeHtml(ev.time)}</span>
+                    <span class="truncate">${escapeHtml(ev.title)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <div class="mt-3 pt-2 border-t border-sand/60 flex items-center justify-between text-[11px] text-stone">
+              <span>共 ${dayEvents.length} 個節點</span>
+              <span class="text-matcha font-medium group-hover:translate-x-0.5 transition-transform">查看 →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    function togglePendingStatus(id) {
+      const item = appState.pendingItems.find(p => p.id === id);
+      if (!item) return;
+      item.status = item.status === 'done' ? 'pending' : 'done';
+      const isDone = item.status === 'done';
+
+      if (item.linkedEventId) {
+        const ev = appState.events.find(e => e.id === item.linkedEventId);
+        if (ev) ev.status = isDone ? 'confirmed' : 'pending';
+      }
+      if (item.linkedPackingId) {
+        const pk = appState.packingList.find(p => p.id === item.linkedPackingId);
+        if (pk) pk.checked = isDone;
+      }
+
+      saveState();
+      syncAllPages();
+      showToast(isDone ? `已完成並同步更新：${item.title}` : `已恢復為待確認：${item.title}`);
+    }
+
+    function addPendingItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-pending-input');
+      const title = input.value.trim();
+      if (!title) return;
+      appState.pendingItems.push({
+        id: 'p-' + Date.now(),
+        title,
+        note: '新增的行前待確認項目',
+        status: 'pending'
+      });
+      input.value = '';
+      saveState();
+      syncAllPages();
+      showToast('已新增行前待辦事項');
+    }
+
+    function editPendingNote(id) {
+      const item = appState.pendingItems.find(p => p.id === id);
+      if (!item) return;
+      const updated = prompt(`編輯「${item.title}」的備註說明：`, item.note || '');
+      if (updated !== null) {
+        item.note = updated.trim();
+        saveState();
+        syncAllPages();
+        showToast('已更新待辦備註');
+      }
+    }
+
+    function deletePendingItem(id) {
+      appState.pendingItems = appState.pendingItems.filter(p => p.id !== id);
+      saveState();
+      syncAllPages();
+      showToast('已移除待辦項目');
+    }
+
+    // =========================================================================
+    // 7. 每日詳細行程與「標語點擊即改」
+    // =========================================================================
+    function startEditDayTheme(dayIndex, context = 'itinerary') {
+      const currentTheme = appState.dayThemes[dayIndex] || '';
+      const wrapperId = context === 'overview'
+        ? `overview-theme-wrapper-${dayIndex}`
+        : `day-theme-wrapper-${dayIndex}`;
+      const wrapper = document.getElementById(wrapperId);
+      if (!wrapper) return;
+
+      const inputClass = context === 'overview'
+        ? 'w-full px-2 py-1 text-xs sm:text-sm font-serif font-bold text-sumi bg-white border border-matcha rounded-lg focus:outline-none shadow-xs'
+        : 'w-full sm:w-96 px-2.5 py-1 text-base sm:text-lg font-serif font-bold text-sumi bg-white border border-matcha rounded-xl focus:outline-none shadow-xs';
+
+      wrapper.innerHTML = `
+        <input
+          id="inline-theme-input-${context}-${dayIndex}"
+          type="text"
+          value="${escapeHtml(currentTheme)}"
+          onclick="event.stopPropagation()"
+          onkeydown="handleDayThemeKeydown(event, ${dayIndex})"
+          onblur="commitDayTheme(${dayIndex}, this.value)"
+          class="${inputClass}"
+        />
+      `;
+
+      const inputEl = document.getElementById(`inline-theme-input-${context}-${dayIndex}`);
+      if (inputEl) {
+        inputEl.focus();
+        inputEl.select();
+      }
+    }
+
+    function handleDayThemeKeydown(event, dayIndex) {
+      event.stopPropagation();
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        commitDayTheme(dayIndex, event.target.value);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        syncAllPages();
+      }
+    }
+
+    function commitDayTheme(dayIndex, rawValue) {
+      const trimmed = (rawValue || '').trim();
+      if (trimmed && trimmed !== appState.dayThemes[dayIndex]) {
+        appState.dayThemes[dayIndex] = trimmed;
+        saveState();
+        showToast(`已更新 Day ${dayIndex + 1} 主題標語`);
+      }
+      syncAllPages();
+    }
+
+    function getCategoryBadge(cat) {
+      const map = {
+        flight:    { label: '航班起降', icon: 'plane',      cls: 'bg-matcha-light text-matcha' },
+        transport: { label: '接駁交通', icon: 'bus',        cls: 'bg-linen text-sumi' },
+        hotel:     { label: '飯店住宿', icon: 'bed-double', cls: 'bg-terracotta-light text-terracotta' },
+        food:      { label: '餐飲美食', icon: 'utensils',   cls: 'bg-ochre-light text-ochre-dark' },
+        activity:  { label: '郵輪與景點', icon: 'compass',  cls: 'bg-matcha-light text-matcha-dark' }
+      };
+      return map[cat] || map.activity;
+    }
+
+    function renderDayFilterPills() {
+      const days = getGeneratedDays();
+      const pills = [
+        { key: 'all', text: `全部 ${days.length} 天` },
+        ...days.map(d => ({ key: String(d.dayIndex), text: `${d.date} (${d.weekday})` }))
+      ];
+
+      document.getElementById('day-filter-pills').innerHTML = pills.map(p => `
+        <button onclick="selectDayFilter('${p.key}')" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all ${selectedDayFilter === p.key ? 'bg-sumi text-white shadow-xs' : 'bg-washi text-stone hover:text-sumi hover:bg-linen'}">
+          ${p.text}
+        </button>
+      `).join('');
+    }
+
+    function selectDayFilter(dayKey) {
+      selectedDayFilter = dayKey;
+      renderDayFilterPills();
+      renderItinerary();
+    }
+
+    function renderItinerary() {
+      const container = document.getElementById('itinerary-days-container');
+      const catFilter = document.getElementById('category-filter').value;
+      const days = getGeneratedDays();
+
+      const targetDays = selectedDayFilter === 'all'
+        ? days
+        : days.filter(d => String(d.dayIndex) === selectedDayFilter);
+
+      container.innerHTML = targetDays.map(dayInfo => {
+        let dayEvents = appState.events
+          .filter(e => e.dayIndex === dayInfo.dayIndex)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        if (catFilter !== 'all') {
+          dayEvents = dayEvents.filter(e => e.category === catFilter);
+        }
+
+        const w = getDayWeatherInfo(dayInfo);
+        const wIcon = decodeWeatherCode(w.code);
+
+        return `
+          <div class="bg-white rounded-3xl border border-sand shadow-soft overflow-hidden print-break-inside">
+            <div class="px-5 sm:px-7 py-4 bg-washi border-b border-sand flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3 min-w-0">
+                <div class="px-3 py-1.5 rounded-2xl bg-matcha text-white text-center shrink-0">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider opacity-90">${dayInfo.label}</div>
+                  <div class="text-sm font-bold leading-tight">${dayInfo.date}</div>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-matcha">${dayInfo.date} (${dayInfo.weekday})</span>
+                    <span class="text-xs text-stone">· ${dayEvents.length} 個行程</span>
+                    <span class="text-[10px] text-stone/80 hidden sm:inline no-print">（點擊標語可直接輸入修改）</span>
+                  </div>
+                  <div id="day-theme-wrapper-${dayInfo.dayIndex}" class="mt-0.5">
+                    <button type="button" onclick="startEditDayTheme(${dayInfo.dayIndex}, 'itinerary')" title="點擊直接修改當日標語" class="group/theme inline-flex items-center gap-1.5 text-left font-serif text-base sm:text-lg font-bold text-sumi hover:text-matcha transition-colors rounded-xl px-2 -ml-2 py-0.5 hover:bg-matcha-light/60">
+                      <span>${escapeHtml(dayInfo.theme)}</span>
+                      <i data-lucide="pencil" class="w-3.5 h-3.5 text-stone/60 group-hover/theme:text-matcha shrink-0"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
+                <button type="button" onclick="toggleDayWeatherCity(${dayInfo.dayIndex})" title="點擊切換主要／次要預報城市" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white hover:bg-linen/60 border border-sand text-xs shadow-2xs transition-colors">
+                  <span class="inline-flex items-center gap-1 font-semibold text-terracotta">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    <span>${escapeHtml(w.cityDisplay)}</span>
+                  </span>
+                  <span class="text-sand">|</span>
+                  <span class="inline-flex items-center gap-1 font-medium text-sumi">
+                    <i data-lucide="${wIcon.icon}" class="w-4 h-4 ${wIcon.color}"></i>
+                    <span>${escapeHtml(w.label)}</span>
+                  </span>
+                  <span class="font-mono font-bold text-sumi">${w.min}°C–${w.max}°C</span>
+                  <span class="inline-flex items-center gap-0.5 text-[11px] text-matcha bg-matcha-light px-1.5 py-0.5 rounded-md font-medium">
+                    <i data-lucide="droplets" class="w-3 h-3"></i>
+                    <span>${w.rainProb}%</span>
+                  </span>
+                </button>
+
+                <button onclick="openEventModal(${dayInfo.dayIndex})" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-matcha-light text-matcha border border-sand text-xs font-medium transition-all no-print">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>新增該日行程</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-7">
+              ${dayEvents.length === 0 ? `
+                <div class="py-8 text-center text-xs sm:text-sm text-stone bg-washi/60 rounded-2xl border border-dashed border-sand">
+                  此日期或篩選條件下尚無排定行程，點擊右上角「新增該日行程」即可開始規劃。
+                </div>
+              ` : `
+                <div class="relative pl-6 sm:pl-8 border-l-2 border-sand space-y-6">
+                  ${dayEvents.map(ev => {
+                    const badge = getCategoryBadge(ev.category);
+                    const isPending = ev.status === 'pending';
+                    const isHighlight = ev.status === 'highlight';
+                    const dotColor = isPending
+                      ? 'bg-ochre ring-ochre-light'
+                      : (isHighlight ? 'bg-terracotta ring-terracotta-light' : 'bg-matcha ring-matcha-light');
+
+                    return `
+                      <div class="relative group">
+                        <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full ${dotColor} ring-4"></span>
+                        <div class="p-4 sm:p-5 rounded-2xl bg-washi/70 hover:bg-white border ${isPending ? 'border-ochre/60 bg-ochre-light/20' : 'border-sand/90'} hover:shadow-soft transition-all">
+                          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                            <div class="space-y-1.5">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-sm sm:text-base font-bold text-sumi bg-white px-2.5 py-0.5 rounded-lg border border-sand">${escapeHtml(ev.time)}</span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full ${badge.cls}">
+                                  <i data-lucide="${badge.icon}" class="w-3 h-3"></i>
+                                  <span>${badge.label}</span>
+                                </span>
+                                ${isPending ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ochre-light text-ochre-dark">Pending 待確認</span>` : ''}
+                                ${isHighlight ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-terracotta-light text-terracotta">重點行程</span>` : ''}
+                                ${Number(ev.costNtd) > 0 ? `<span class="text-[11px] font-mono font-medium px-2 py-0.5 rounded-full bg-white border border-sand text-stone">NTD ${Number(ev.costNtd).toLocaleString()}</span>` : ''}
+                              </div>
+
+                              <h4 class="font-serif text-base sm:text-lg font-bold text-sumi pt-0.5">${escapeHtml(ev.title)}</h4>
+
+                              ${ev.location ? `
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-stone pt-0.5">
+                                  <span class="inline-flex items-center gap-1">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta shrink-0"></i>
+                                    <span>${escapeHtml(ev.location)}</span>
+                                  </span>
+                                  <button onclick="copyText('${escapeHtml(ev.location).replace(/'/g, "\\'")}', '已複製地點與地址')" class="inline-flex items-center gap-0.5 text-[11px] px-2 py-0.5 rounded-md bg-white border border-sand hover:border-matcha text-stone hover:text-sumi transition-colors no-print">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span>複製</span>
+                                  </button>
+                                  <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}" target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 text-[11px] px-2 py-0.5 rounded-md bg-white border border-sand hover:border-matcha text-matcha transition-colors no-print">
+                                    <span>Google 地圖</span>
+                                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                                  </a>
+                                </div>
+                              ` : ''}
+
+                              ${ev.note ? `<p class="text-xs sm:text-sm text-stone leading-relaxed pt-1">${escapeHtml(ev.note)}</p>` : ''}
+                            </div>
+
+                            <div class="flex items-center gap-1 self-end sm:self-start opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity no-print">
+                              <button onclick="openEditEventModal('${ev.id}')" class="p-2 rounded-xl bg-white hover:bg-linen text-stone hover:text-sumi border border-sand transition-colors" title="編輯">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                              </button>
+                              <button onclick="deleteEvent('${ev.id}')" class="p-2 rounded-xl bg-white hover:bg-terracotta-light text-stone hover:text-terracotta border border-sand transition-colors" title="刪除">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    // 行程新增 / 編輯 Modal
+    function populateDaySelects() {
+      const days = getGeneratedDays();
+      const optionsHtml = days
+        .map(d => `<option value="${d.dayIndex}">${d.date} (${d.weekday}) ${d.label}</option>`)
+        .join('');
+
+      document.getElementById('event-day-index').innerHTML = optionsHtml;
+      document.getElementById('exp-day-index').innerHTML = optionsHtml;
+
+      const mapFilterEl = document.getElementById('map-day-filter');
+      const prevMapFilter = mapFilterEl.value || 'all';
+      mapFilterEl.innerHTML = `<option value="all">全部日期</option>` + optionsHtml;
+      mapFilterEl.value = prevMapFilter;
+    }
+
+    function openEventModal(defaultDayIndex = 0) {
+      populateDaySelects();
+      document.getElementById('modal-title').textContent = '新增行程項目';
+      document.getElementById('edit-event-id').value = '';
+      document.getElementById('event-day-index').value = String(defaultDayIndex);
+      document.getElementById('event-time').value = '14:00';
+      document.getElementById('event-category').value = 'activity';
+      document.getElementById('event-status').value = 'confirmed';
+      document.getElementById('event-title').value = '';
+      document.getElementById('event-location').value = '';
+      document.getElementById('event-cost-ntd').value = '';
+      document.getElementById('event-cost-paid').value = 'false';
+      document.getElementById('event-note').value = '';
+
+      const modal = document.getElementById('event-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function openEditEventModal(id) {
+      const ev = appState.events.find(e => e.id === id);
+      if (!ev) return;
+      populateDaySelects();
+
+      document.getElementById('modal-title').textContent = '編輯行程項目';
+      document.getElementById('edit-event-id').value = ev.id;
+      document.getElementById('event-day-index').value = String(ev.dayIndex);
+      document.getElementById('event-time').value = ev.time;
+      document.getElementById('event-category').value = ev.category;
+      document.getElementById('event-status').value = ev.status || 'confirmed';
+      document.getElementById('event-title').value = ev.title;
+      document.getElementById('event-location').value = ev.location || '';
+      document.getElementById('event-cost-ntd').value = ev.costNtd ? ev.costNtd : '';
+      document.getElementById('event-cost-paid').value = ev.costPaid ? 'true' : 'false';
+      document.getElementById('event-note').value = ev.note || '';
+
+      const modal = document.getElementById('event-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeEventModal() {
+      const modal = document.getElementById('event-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEventForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-event-id').value;
+      const costVal = parseFloat(document.getElementById('event-cost-ntd').value);
+      const dayIndex = parseInt(document.getElementById('event-day-index').value, 10) || 0;
+      const days = getGeneratedDays();
+      const dayLabel = days[dayIndex] ? days[dayIndex].date : `Day ${dayIndex + 1}`;
+
+      const payload = {
+        dayIndex,
+        time: document.getElementById('event-time').value.trim(),
+        category: document.getElementById('event-category').value,
+        status: document.getElementById('event-status').value,
+        title: document.getElementById('event-title').value.trim(),
+        location: document.getElementById('event-location').value.trim(),
+        costNtd: isNaN(costVal) || costVal <= 0 ? 0 : Math.round(costVal),
+        costPaid: document.getElementById('event-cost-paid').value === 'true',
+        note: document.getElementById('event-note').value.trim()
+      };
+
+      let targetEventId = id;
+      if (id) {
+        const idx = appState.events.findIndex(item => item.id === id);
+        if (idx !== -1) appState.events[idx] = { ...appState.events[idx], ...payload };
+      } else {
+        targetEventId = 'e-' + Date.now();
+        appState.events.push({ id: targetEventId, ...payload });
+      }
+
+      const linkedPending = appState.pendingItems.find(p => p.linkedEventId === targetEventId);
+      if (payload.status === 'pending') {
+        if (linkedPending) {
+          linkedPending.status = 'pending';
+          linkedPending.title = payload.title;
+        } else {
+          appState.pendingItems.push({
+            id: 'p-' + Date.now(),
+            title: payload.title,
+            note: `連動自 ${dayLabel} ${payload.time} 行程節點`,
+            status: 'pending',
+            linkedEventId: targetEventId
+          });
+        }
+      } else if (linkedPending) {
+        linkedPending.status = 'done';
+      }
+
+      saveState();
+      closeEventModal();
+      syncAllPages();
+      showToast(id ? '已更新行程並同步全站頁面' : '已新增行程並同步全站頁面');
+    }
+
+    function deleteEvent(id) {
+      if (!confirm('確定要刪除此筆行程嗎？')) return;
+      appState.events = appState.events.filter(e => e.id !== id);
+      appState.pendingItems = appState.pendingItems.filter(p => p.linkedEventId !== id);
+      saveState();
+      syncAllPages();
+      showToast('已刪除該筆行程並同步更新');
+    }
+
+    // =========================================================================
+    // 8. 專屬地圖導覽（自動解析 Google My Maps 網址 + 同步地點側欄）
+    // =========================================================================
+    function convertMapUrlToEmbed(rawUrl) {
+      if (!rawUrl) {
+        return 'https://www.google.com/maps/d/embed?mid=1nhSBUiS35va8E_NU8bJrAdN4GmHl4Xg&ll=21.0191036,105.7652712&z=13';
+      }
+      if (rawUrl.includes('/maps/d/embed')) {
+        return rawUrl;
+      }
+      const midMatch = rawUrl.match(/!1s([a-zA-Z0-9_-]{20,})/) || rawUrl.match(/[?&]mid=([a-zA-Z0-9_-]+)/);
+      const coordMatch = rawUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (midMatch && midMatch[1]) {
+        const llParam = coordMatch ? `&ll=${coordMatch[1]},${coordMatch[2]}&z=13` : '';
+        return `https://www.google.com/maps/d/embed?mid=${midMatch[1]}${llParam}`;
+      }
+      return rawUrl;
+    }
+
+    function renderCustomMapAndSidebar() {
+      const rawUrl = appState.tripConfig.customMapUrl || DEFAULT_DATA.tripConfig.customMapUrl;
+      const embedUrl = convertMapUrlToEmbed(rawUrl);
+
+      const extLink = document.getElementById('external-map-link');
+      if (extLink) extLink.href = rawUrl;
+
+      const iframe = document.getElementById('google-mymaps-iframe');
+      if (iframe && iframe.getAttribute('data-current-src') !== embedUrl) {
+        iframe.src = embedUrl;
+        iframe.setAttribute('data-current-src', embedUrl);
+      }
+
+      renderMapSidebar();
+    }
+
+    function renderMapSidebar() {
+      const container = document.getElementById('map-locations-list');
+      const filterEl = document.getElementById('map-day-filter');
+      if (!container || !filterEl) return;
+
+      const days = getGeneratedDays();
+      const dayFilter = filterEl.value || 'all';
+
+      const items = appState.events
+        .filter(e => e.location && e.dayIndex < days.length && (dayFilter === 'all' || String(e.dayIndex) === dayFilter))
+        .sort((a, b) => (a.dayIndex - b.dayIndex) || a.time.localeCompare(b.time));
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-stone bg-washi rounded-2xl border border-dashed border-sand">此日期尚無填寫地址的行程節點。</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(ev => {
+        const badge = getCategoryBadge(ev.category);
+        const dInfo = days[ev.dayIndex];
+        return `
+          <div class="p-3 rounded-2xl bg-washi hover:bg-white border border-sand/80 hover:border-matcha transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-matcha">${dInfo.date} · ${escapeHtml(ev.time)}</span>
+              <span class="text-[10px] px-2 py-0.2 rounded-full ${badge.cls}">${badge.label}</span>
+            </div>
+            <h4 class="text-xs sm:text-sm font-bold text-sumi mt-1">${escapeHtml(ev.title)}</h4>
+            <p class="text-[11px] text-stone mt-0.5 line-clamp-2">${escapeHtml(ev.location)}</p>
+            <div class="flex items-center gap-2 mt-2 pt-2 border-t border-sand/60">
+              <button onclick="copyText('${escapeHtml(ev.location).replace(/'/g, "\\'")}', '已複製地址，可直接貼入叫車 App')" class="text-[11px] px-2 py-1 rounded-lg bg-white border border-sand hover:border-matcha text-sumi inline-flex items-center gap-1 transition-colors">
+                <i data-lucide="copy" class="w-3 h-3 text-matcha"></i>
+                <span>複製地址</span>
+              </button>
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}" target="_blank" rel="noopener" class="text-[11px] px-2 py-1 rounded-lg bg-matcha-light text-matcha-dark hover:bg-matcha hover:text-white inline-flex items-center gap-1 transition-colors">
+                <span>單點導航</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // 9. 預算分析、三幣別換算與 Chart.js
+    // =========================================================================
+    function onManualRateChange() {
+      appState.rates.usdToLocal = parseFloat(document.getElementById('rate-usd-local').value) || 26027;
+      appState.rates.ntdToLocal = parseFloat(document.getElementById('rate-ntd-local').value) || 790;
+      appState.rates.lastUpdated = '手動自訂匯率';
+      saveState();
+      convertTriCurrency('ntd');
+      syncAllPages();
+      showToast('已套用自訂匯率並同步全站金額');
+    }
+
+    function convertTriCurrency(source) {
+      const usdToLocal = appState.rates.usdToLocal || 26027;
+      const ntdToLocal = appState.rates.ntdToLocal || 790;
+      const ntdEl = document.getElementById('calc-ntd');
+      const usdEl = document.getElementById('calc-usd');
+      const localEl = document.getElementById('calc-local');
+      if (!ntdEl || !usdEl || !localEl) return;
+
+      const formatLocal = val => (usdToLocal >= 100 ? Math.round(val) : Number(val.toFixed(2)));
+
+      if (source === 'ntd') {
+        const local = (parseFloat(ntdEl.value) || 0) * ntdToLocal;
+        localEl.value = formatLocal(local);
+        usdEl.value = (local / usdToLocal).toFixed(2);
+      } else if (source === 'usd') {
+        const local = (parseFloat(usdEl.value) || 0) * usdToLocal;
+        localEl.value = formatLocal(local);
+        ntdEl.value = Math.round(local / ntdToLocal);
+      } else if (source === 'local') {
+        const local = parseFloat(localEl.value) || 0;
+        ntdEl.value = Math.round(local / ntdToLocal);
+        usdEl.value = (local / usdToLocal).toFixed(2);
+      }
+    }
+
+    function getUnifiedExpenses() {
+      const days = getGeneratedDays();
+      const catMap = {
+        flight: '航班交通',
+        transport: '航班交通',
+        hotel: '住宿飯店',
+        food: '餐飲美食',
+        activity: '郵輪體驗'
+      };
+
+      const fromEvents = appState.events
+        .filter(ev => Number(ev.costNtd) > 0 && ev.dayIndex < days.length)
+        .map(ev => ({
+          id: 'ev-exp-' + ev.id,
+          linkedEventId: ev.id,
+          dayIndex: ev.dayIndex,
+          dayLabel: days[ev.dayIndex].date,
+          category: catMap[ev.category] || '郵輪體驗',
+          title: ev.title,
+          amountNtd: Number(ev.costNtd),
+          paid: Boolean(ev.costPaid),
+          isFromItinerary: true
+        }));
+
+      const extras = (appState.extraExpenses || [])
+        .filter(ex => ex.dayIndex < days.length)
+        .map(ex => ({
+          ...ex,
+          dayLabel: days[ex.dayIndex].date,
+          isFromItinerary: false
+        }));
+
+      return [...fromEvents, ...extras].sort((a, b) => a.dayIndex - b.dayIndex);
+    }
+
+    function renderBudget() {
+      const localCurr = appState.tripConfig.localCurrency || 'VND';
+      document.querySelectorAll('.local-curr-code').forEach(el => {
+        el.textContent = localCurr;
+      });
+
+      const usdToLocal = appState.rates.usdToLocal || 26027;
+      const ntdToLocal = appState.rates.ntdToLocal || 790;
+      document.getElementById('rate-usd-local').value = usdToLocal;
+      document.getElementById('rate-ntd-local').value = ntdToLocal;
+
+      const unifiedExpenses = getUnifiedExpenses();
+      const totalNtd = unifiedExpenses.reduce((sum, item) => sum + Number(item.amountNtd || 0), 0);
+      const paidNtd = unifiedExpenses.filter(i => i.paid).reduce((sum, item) => sum + Number(item.amountNtd || 0), 0);
+
+      const totalLocalRaw = totalNtd * ntdToLocal;
+      const totalLocal = usdToLocal >= 100 ? Math.round(totalLocalRaw) : Number(totalLocalRaw.toFixed(1));
+      const totalUsd = Math.round(totalLocalRaw / usdToLocal);
+
+      animateNumber(document.getElementById('stat-total-budget'), totalNtd);
+      document.getElementById('stat-budget-multi').textContent =
+        `≈ ${totalUsd.toLocaleString()} USD / ${totalLocal.toLocaleString()} ${localCurr}`;
+
+      document.getElementById('budget-table-total-ntd').textContent = `NTD ${totalNtd.toLocaleString()}`;
+      document.getElementById('budget-table-total-usd').textContent = `${totalUsd.toLocaleString()} USD`;
+      document.getElementById('budget-table-total-local').textContent = `${totalLocal.toLocaleString()} ${localCurr}`;
+      document.getElementById('budget-table-paid-ntd').textContent = `NTD ${paidNtd.toLocaleString()}`;
+
+      convertTriCurrency('ntd');
+
+      document.getElementById('expense-table-body').innerHTML = unifiedExpenses.map(item => {
+        const localRaw = item.amountNtd * ntdToLocal;
+        const localDisplay = usdToLocal >= 100 ? Math.round(localRaw).toLocaleString() : localRaw.toFixed(1);
+        const usdDisplay = (localRaw / usdToLocal).toFixed(1);
+
+        return `
+          <tr class="hover:bg-washi/70 transition-colors">
+            <td class="py-3 px-4 sm:px-6 font-medium text-stone whitespace-nowrap">${escapeHtml(item.dayLabel)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-linen text-sumi">${escapeHtml(item.category)}</span>
+            </td>
+            <td class="py-3 px-4 font-medium text-sumi">
+              <div class="flex items-center gap-2">
+                <span>${escapeHtml(item.title)}</span>
+                ${item.isFromItinerary ? `<span class="text-[10px] px-1.5 rounded bg-matcha-light text-matcha font-medium shrink-0">行程連動</span>` : ''}
+              </div>
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-sumi whitespace-nowrap">NTD ${Number(item.amountNtd).toLocaleString()}</td>
+            <td class="py-3 px-4 text-right font-mono text-xs text-stone hidden md:table-cell whitespace-nowrap">$${usdDisplay}</td>
+            <td class="py-3 px-4 text-right font-mono text-xs text-stone hidden sm:table-cell whitespace-nowrap">${localDisplay} ${localCurr}</td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <button onclick="toggleExpensePaid('${item.id}', ${item.isFromItinerary}, '${item.linkedEventId || ''}')" class="text-[11px] font-medium px-2.5 py-1 rounded-full ${item.paid ? 'bg-matcha-light text-matcha' : 'bg-ochre-light text-ochre-dark'}">
+                ${item.paid ? '✓ 已預付' : '現地支付'}
+              </button>
+            </td>
+            <td class="py-3 px-4 text-right no-print">
+              ${item.isFromItinerary
+                ? `<button onclick="openEditEventModal('${item.linkedEventId}')" class="p-1.5 rounded-lg text-stone hover:text-matcha hover:bg-matcha-light" title="編輯關聯行程"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></button>`
+                : `<button onclick="deleteExtraExpense('${item.id}')" class="p-1.5 rounded-lg text-stone hover:text-terracotta hover:bg-terracotta-light" title="刪除"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (activeTab === 'budget') {
+        renderOrUpdateCharts();
+      }
+      refreshIcons();
+    }
+
+    function addExpenseItem(e) {
+      e.preventDefault();
+      const amountNtd = parseFloat(document.getElementById('exp-amount').value);
+      const title = document.getElementById('exp-title').value.trim();
+      if (!title || isNaN(amountNtd) || amountNtd <= 0) return;
+
+      appState.extraExpenses.push({
+        id: 'ex-' + Date.now(),
+        dayIndex: parseInt(document.getElementById('exp-day-index').value, 10) || 0,
+        category: document.getElementById('exp-cat').value,
+        title,
+        amountNtd: Math.round(amountNtd),
+        paid: false
+      });
+
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+      saveState();
+      syncAllPages();
+      showToast(`已新增支出並同步總預算：${title}`);
+    }
+
+    function toggleExpensePaid(id, isFromItinerary, linkedEventId) {
+      if (isFromItinerary && linkedEventId) {
+        const ev = appState.events.find(e => e.id === linkedEventId);
+        if (ev) ev.costPaid = !ev.costPaid;
+      } else {
+        const item = appState.extraExpenses.find(i => i.id === id);
+        if (item) item.paid = !item.paid;
+      }
+      saveState();
+      syncAllPages();
+    }
+
+    function deleteExtraExpense(id) {
+      appState.extraExpenses = appState.extraExpenses.filter(i => i.id !== id);
+      saveState();
+      syncAllPages();
+      showToast('已移除該筆花費');
+    }
+
+    function renderOrUpdateCharts() {
+      const unified = getUnifiedExpenses();
+      const days = getGeneratedDays();
+      const categories = ['航班交通', '住宿飯店', '郵輪體驗', '餐飲美食', '簽證與購物'];
+
+      const catTotals = categories.map(cat =>
+        unified.filter(e => e.category === cat).reduce((sum, e) => sum + Number(e.amountNtd || 0), 0)
+      );
+
+      const dayLabels = days.map(d => `${d.date} D${d.dayIndex + 1}`);
+      const dayTotals = days.map(d =>
+        unified.filter(e => e.dayIndex === d.dayIndex).reduce((sum, e) => sum + Number(e.amountNtd || 0), 0)
+      );
+
+      const catCtx = document.getElementById('budgetCategoryChart');
+      if (catCtx) {
+        if (!categoryChartInstance) {
+          categoryChartInstance = new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+              labels: categories,
+              datasets: [{
+                data: catTotals,
+                backgroundColor: ['#5B7065', '#C87D55', '#8DA399', '#D49B4B', '#B8AFA2'],
+                borderColor: '#FFFFFF',
+                borderWidth: 3
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 10, padding: 10, font: { size: 11 }, color: '#2C2A29' }
+                }
+              }
+            }
+          });
+        } else {
+          categoryChartInstance.data.datasets[0].data = catTotals;
+          categoryChartInstance.resize();
+          categoryChartInstance.update();
+        }
+      }
+
+      const dayCtx = document.getElementById('budgetDailyChart');
+      if (dayCtx) {
+        if (!dailyChartInstance) {
+          dailyChartInstance = new Chart(dayCtx, {
+            type: 'bar',
+            data: {
+              labels: dayLabels,
+              datasets: [{
+                label: '預估花費 (NTD)',
+                data: dayTotals,
+                backgroundColor: '#5B7065',
+                borderRadius: 8,
+                maxBarThickness: 32
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, grid: { color: '#F3EFEA' } }
+              }
+            }
+          });
+        } else {
+          dailyChartInstance.data.labels = dayLabels;
+          dailyChartInstance.data.datasets[0].data = dayTotals;
+          dailyChartInstance.resize();
+          dailyChartInstance.update();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 10. 行李清單與可編輯旅遊錦囊
+    // =========================================================================
+    function renderPackingList() {
+      const total = appState.packingList.length;
+      const done = appState.packingList.filter(i => i.checked).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      animateNumber(document.getElementById('stat-packing-pct'), pct);
+      document.getElementById('stat-packing-bar').style.width = `${pct}%`;
+      document.getElementById('checklist-progress-label').textContent = `${done} / ${total} 已備妥 (${pct}%)`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+      const groups = ['證件與財物', '保暖與穿搭', '電子與網卡', '常備藥與個護'];
+      document.getElementById('packing-groups-grid').innerHTML = groups.map(groupName => {
+        const items = appState.packingList.filter(i => i.category === groupName);
+        return `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand shadow-soft">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-sand/70">
+              <h3 class="font-serif text-base font-bold text-sumi">${escapeHtml(groupName)}</h3>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-linen text-stone">
+                ${items.filter(i => i.checked).length} / ${items.length}
+              </span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-washi transition-colors group">
+                  <label class="flex items-center gap-3 cursor-pointer flex-1 select-none">
+                    <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="togglePackingItem('${item.id}')" class="w-4 h-4 rounded accent-matcha cursor-pointer" />
+                    <span class="text-xs sm:text-sm ${item.checked ? 'line-through text-stone' : 'text-sumi font-medium'}">${escapeHtml(item.name)}</span>
+                  </label>
+                  <button onclick="deletePackingItem('${item.id}')" class="p-1 rounded-lg text-stone hover:text-terracotta opacity-0 group-hover:opacity-100 transition-opacity no-print">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const colorMap = {
+        ochre: 'bg-ochre-light text-ochre',
+        matcha: 'bg-matcha-light text-matcha',
+        terracotta: 'bg-terracotta-light text-terracotta'
+      };
+      document.getElementById('travel-tips-grid').innerHTML = (appState.tips || []).map(tip => `
+        <div class="bg-white rounded-3xl p-5 border border-sand shadow-soft flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-9 h-9 rounded-xl ${colorMap[tip.color] || colorMap.matcha} flex items-center justify-center">
+                <i data-lucide="${escapeHtml(tip.icon)}" class="w-5 h-5"></i>
+              </div>
+              <button onclick="editTravelTip('${tip.id}')" class="text-xs text-stone hover:text-matcha inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-washi transition-colors no-print">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                <span>編輯內容</span>
+              </button>
+            </div>
+            <h3 class="font-serif text-base font-bold text-sumi">${escapeHtml(tip.title)}</h3>
+            <p class="text-xs text-stone leading-relaxed mt-2">${escapeHtml(tip.body)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      refreshIcons();
+    }
+
+    function editTravelTip(id) {
+      const tip = (appState.tips || []).find(t => t.id === id);
+      if (!tip) return;
+      const newTitle = prompt('修改錦囊標題：', tip.title);
+      if (newTitle === null) return;
+      const newBody = prompt('修改錦囊內容說明：', tip.body);
+      if (newBody === null) return;
+
+      tip.title = newTitle.trim() || tip.title;
+      tip.body = newBody.trim() || tip.body;
+      saveState();
+      renderPackingList();
+      showToast('已更新旅遊錦囊卡片');
+    }
+
+    function togglePackingItem(id) {
+      const item = appState.packingList.find(i => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      const linkedPending = appState.pendingItems.find(p => p.linkedPackingId === id);
+      if (linkedPending) linkedPending.status = item.checked ? 'done' : 'pending';
+      saveState();
+      syncAllPages();
+    }
+
+    function addPackingItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('pack-name');
+      const name = input.value.trim();
+      if (!name) return;
+      appState.packingList.push({
+        id: 'pk-' + Date.now(),
+        category: document.getElementById('pack-category').value,
+        name,
+        checked: false
+      });
+      input.value = '';
+      saveState();
+      syncAllPages();
+      showToast('已加入行李打包清單');
+    }
+
+    function deletePackingItem(id) {
+      appState.packingList = appState.packingList.filter(i => i.id !== id);
+      saveState();
+      syncAllPages();
+    }
+
+    // =========================================================================
+    // 11. 全站統一渲染與初始化
+    // =========================================================================
+    function syncAllPages() {
+      updateCountdown();
+      populateDaySelects();
+      renderOverview();
+      renderDayFilterPills();
+      renderItinerary();
+      renderCustomMapAndSidebar();
+      renderBudget();
+      renderPackingList();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncAllPages();
+      switchTab(activeTab);
+      fetchLiveExchangeRates(false);
+      fetchLiveWeatherForecast(false);
+    });
+  </script>
+</body>
+</html>
